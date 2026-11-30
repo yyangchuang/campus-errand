@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: errand-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: errand_root_2026
+      MYSQL_DATABASE: errand_db
+      MYSQL_USER: errand
+      MYSQL_PASSWORD: errand123
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+      - ./src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uerrand", "-perrand123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: errand-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/errand_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: errand
+      SPRING_DATASOURCE_PASSWORD: errand123
+      TZ: Asia/Shanghai
+    ports:
+      - "8080:8080"

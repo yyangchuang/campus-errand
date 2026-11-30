@@ -17,3 +17,7 @@ server/target/
 
 # 前端本地配置
 client/project.private.config.json
+
+# Docker 生产环境变量 (含密码，不要提交)
+server/.env.prod
+server/data/
