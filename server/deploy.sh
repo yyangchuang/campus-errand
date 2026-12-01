@@ -39,8 +39,8 @@ echo -e "${YELLOW}[2/3] 构建 Docker 镜像...${NC}"
 docker build -t errand-server:1.0.0 .
 
 echo -e "${YELLOW}[3/3] 停止旧容器 + 启动新容器...${NC}"
-docker compose -f docker-compose.prod.yml down || true
-docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml --env-file .env.prod down || true
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 
 echo ""
 echo -e "${GREEN}✅ 部署完成！${NC}"
