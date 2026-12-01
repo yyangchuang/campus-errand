@@ -21,3 +21,11 @@ client/project.private.config.json
 # Docker 生产环境变量 (含密码，不要提交)
 server/.env.prod
 server/data/
+
+# Docker 镜像导出文件 (大，不要提交)
+*.tar.gz
+*.tar
+
+# Maven 本地缓存
+.m2/
+.m2-cache/
