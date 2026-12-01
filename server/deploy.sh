@@ -23,23 +23,23 @@ if [ ! -f .env.prod ]; then
   exit 1
 fi
 
-echo -e "${YELLOW}[1/5] 创建数据目录...${NC}"
-mkdir -p data/logs data/nginx/html
-
 if [ ! -f target/errand-server-*.jar ]; then
-  echo -e "${YELLOW}[2/5] 未找到 jar，用 Maven 容器打包 (约 2 分钟)...${NC}"
-  docker run --rm -v "$PWD":/app -w /app maven:3.9-eclipse-temurin-17 mvn package -DskipTests -q
-else
-  echo -e "${YELLOW}[2/5] jar 已存在，跳过打包${NC}"
+  echo -e "${RED}[ERROR] 未找到 jar 包！${NC}"
+  echo "  请先上传: scp errand-server-1.0.0.jar root@服务器IP:~/campus-errand/server/target/"
+  exit 1
 fi
 
-echo -e "${YELLOW}[3/5] 构建 Docker 镜像...${NC}"
+JAR=$(ls target/errand-server-*.jar | head -1)
+echo -e "${GREEN}[jar] 找到: $JAR ($(du -sh $JAR | cut -f1))${NC}"
+
+echo -e "${YELLOW}[1/3] 创建数据目录...${NC}"
+mkdir -p data/logs data/nginx/html
+
+echo -e "${YELLOW}[2/3] 构建 Docker 镜像...${NC}"
 docker build -t errand-server:1.0.0 .
 
-echo -e "${YELLOW}[4/5] 停止旧容器...${NC}"
+echo -e "${YELLOW}[3/3] 停止旧容器 + 启动新容器...${NC}"
 docker compose -f docker-compose.prod.yml down || true
-
-echo -e "${YELLOW}[5/5] 启动新容器...${NC}"
 docker compose -f docker-compose.prod.yml up -d
 
 echo ""
@@ -47,7 +47,6 @@ echo -e "${GREEN}✅ 部署完成！${NC}"
 echo ""
 echo "  查看日志:  docker logs -f errand-app"
 echo "  查看状态:  docker ps"
-echo "  后端端口:  http://<服务器IP>:8080"
-echo "  Nginx:    http://<服务器IP>"
+echo "  API 入口:  http://<服务器IP>/api/"
 echo ""
-echo -e "${YELLOW}公网安全组需开放端口: 80, 443, 8080 (仅 Nginx 的话只需 80)${NC}"
+echo -e "${YELLOW}公网安全组需开放端口: 80 (Nginx)${NC}"
