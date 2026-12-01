@@ -21,8 +21,7 @@ services:
       start_period: 30s
 
   app:
-    build: .
-    image: errand-server:latest
+    image: errand-server:1.0.0
     container_name: errand-app
     restart: always
     depends_on:

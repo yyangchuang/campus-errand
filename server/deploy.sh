@@ -23,16 +23,23 @@ if [ ! -f .env.prod ]; then
   exit 1
 fi
 
-echo -e "${YELLOW}[1/4] 创建数据目录...${NC}"
+echo -e "${YELLOW}[1/5] 创建数据目录...${NC}"
 mkdir -p data/logs data/nginx/html
 
-echo -e "${YELLOW}[2/4] 构建镜像 (容器内 Maven 打包，约 3-5 分钟)...${NC}"
-docker compose -f docker-compose.prod.yml build
+if [ ! -f target/errand-server-*.jar ]; then
+  echo -e "${YELLOW}[2/5] 未找到 jar，用 Maven 容器打包 (约 2 分钟)...${NC}"
+  docker run --rm -v "$PWD":/app -w /app maven:3.9-eclipse-temurin-17 mvn package -DskipTests -q
+else
+  echo -e "${YELLOW}[2/5] jar 已存在，跳过打包${NC}"
+fi
 
-echo -e "${YELLOW}[3/4] 停止旧容器...${NC}"
+echo -e "${YELLOW}[3/5] 构建 Docker 镜像...${NC}"
+docker build -t errand-server:1.0.0 .
+
+echo -e "${YELLOW}[4/5] 停止旧容器...${NC}"
 docker compose -f docker-compose.prod.yml down || true
 
-echo -e "${YELLOW}[4/4] 启动新容器...${NC}"
+echo -e "${YELLOW}[5/5] 启动新容器...${NC}"
 docker compose -f docker-compose.prod.yml up -d
 
 echo ""

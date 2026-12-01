@@ -1,19 +1,15 @@
-FROM maven:3.9-eclipse-temurin-17 AS builder
-WORKDIR /app
-COPY pom.xml .
-RUN mvn dependency:go-offline -q
-COPY src ./src
-RUN mvn package -DskipTests -q
-
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
 ENV TZ=Asia/Shanghai
 ENV SPRING_PROFILES_ACTIVE=prod
 
-RUN mkdir -p /app/logs
+RUN apk add --no-cache tzdata && \
+    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && \
+    echo $TZ > /etc/timezone && \
+    mkdir -p /app/logs
 
-COPY --from=builder /app/target/errand-server-*.jar app.jar
+COPY target/errand-server-*.jar app.jar
 
 EXPOSE 8080
 
