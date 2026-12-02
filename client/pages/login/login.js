@@ -18,73 +18,82 @@ Page({
   data: {
     icons: ICONS,
     showPhoneExpand: false,
+    showPhonePanel: false,
+    showDevEntry: false,
     phone: '',
-    phoneValid: false,
     phoneError: '',
     phoneFocus: false,
-    phoneShake: false,
     code: '',
-    codeValid: false,
     codeFocus: false,
     codeCountdown: 0,
     agreed: false,
     loggingIn: false,
-    showPhone: false
+    canLogin: false
   },
 
   onLoad() {
+    try {
+      const account = wx.getAccountInfoSync();
+      this.setData({ showDevEntry: account.miniProgram.envVersion !== 'release' });
+    } catch (e) {}
+
     if (wx.getStorageSync('userInfo') && wx.getStorageSync('token')) {
       this.redirectByRole();
     }
-  },
-
-  togglePhoneExpand() {
-    this.setData({ showPhoneExpand: !this.data.showPhoneExpand });
   },
 
   toggleAgree() {
     this.setData({ agreed: !this.data.agreed });
   },
 
-  openAgree() { wx.navigateTo({ url: '/pages/legal/legal?type=agree' }); },
-  openPrivacy() { wx.navigateTo({ url: '/pages/legal/legal?type=privacy' }); },
+  expandPhone() {
+    this.setData({ showPhoneExpand: true });
+  },
+  collapsePhone() {
+    this.setData({ showPhoneExpand: false });
+  },
 
-  showPhonePanel() { this.setData({ showPhone: true }); },
-  hidePhonePanel() { this.setData({ showPhone: false }); },
+  showPhonePanel() { this.setData({ showPhonePanel: true }); },
+  hidePhonePanel() { this.setData({ showPhonePanel: false }); },
 
-  onPhoneFocus() { this.setData({ phoneFocus: true, phoneError: '', phoneShake: false }); },
+  onPhoneFocus() { this.setData({ phoneFocus: true, phoneError: '' }); },
   onPhoneBlur() {
     this.setData({ phoneFocus: false });
     if (this.data.phone && !/^1[3-9]\d{9}$/.test(this.data.phone)) {
-      this.setData({ phoneError: '请输入正确的手机号', phoneShake: true });
-      setTimeout(() => this.setData({ phoneShake: false }), 420);
+      this.setData({ phoneError: '请输入正确的手机号' });
     }
   },
 
   onPhoneInput(e) {
     const phone = e.detail.value;
     const phoneValid = /^1[3-9]\d{9}$/.test(phone);
-    this.setData({ phone, phoneValid, phoneError: phone && !phoneValid ? '请输入正确的手机号' : '', phoneShake: false });
+    const codeValid = this.data.code.length === 6;
+    this.setData({
+      phone,
+      phoneError: phone && !phoneValid ? '请输入正确的手机号' : '',
+      canLogin: phoneValid && codeValid
+    });
   },
 
-  clearPhone() { this.setData({ phone: '', phoneValid: false, phoneError: '' }); },
+  clearPhone() { this.setData({ phone: '', phoneError: '', canLogin: false }); },
 
   onCodeFocus() { this.setData({ codeFocus: true }); },
   onCodeBlur() { this.setData({ codeFocus: false }); },
 
   onCodeInput(e) {
     const code = e.detail.value;
-    this.setData({ code, codeValid: code.length === 6 });
+    const phoneValid = /^1[3-9]\d{9}$/.test(this.data.phone);
+    this.setData({ code, canLogin: phoneValid && code.length === 6 });
   },
 
   sendCode() {
     if (this.data.codeCountdown > 0) return;
-    if (!this.data.phoneValid) {
+    if (!this.data.phoneValid && !/^1[3-9]\d{9}$/.test(this.data.phone)) {
       this.setData({ phoneError: '请先输入正确的手机号' });
       return;
     }
     const r = detectRole(this.data.phone);
-    wx.showToast({ title: '开发阶段验证码: ' + r.openid.slice(-4).padStart(6, '0'), icon: 'none', duration: 3000 });
+    wx.showToast({ title: '验证码: ' + r.openid.slice(-4).padStart(6, '0'), icon: 'none', duration: 3000 });
     this.setData({ codeCountdown: 60 });
     this._timer = setInterval(() => {
       if (this.data.codeCountdown <= 1) {
@@ -96,19 +105,31 @@ Page({
     }, 1000);
   },
 
+  quickLogin(e) {
+    const phone = e.currentTarget.dataset.phone;
+    this.hidePhonePanel();
+    this.collapsePhone();
+    const r = detectRole(phone);
+    this.setData({ loggingIn: true });
+    api.devLogin(r.openid).then(resp => {
+      api.saveToken(resp.token);
+      wx.setStorageSync('userInfo', resp.userInfo);
+      getApp().globalData.currentUser = resp.userInfo;
+      wx.showToast({ title: '欢迎，' + resp.userInfo.nickname, icon: 'success' });
+      setTimeout(() => this.redirectByRole(), 600);
+    }).catch(e => {
+      wx.showToast({ title: (e && e.msg) || '登录失败', icon: 'none' });
+    }).finally(() => {
+      this.setData({ loggingIn: false });
+    });
+  },
+
   async onPhoneLogin() {
     if (!this.data.agreed) {
       wx.showToast({ title: '请先同意用户协议', icon: 'none' });
       return;
     }
-    if (!this.data.phoneValid) {
-      this.setData({ phoneError: '请输入正确的手机号' });
-      return;
-    }
-    if (!this.data.codeValid) {
-      wx.showToast({ title: '请输入验证码', icon: 'none' });
-      return;
-    }
+    if (!this.data.canLogin) return;
     if (this.data.loggingIn) return;
     this.setData({ loggingIn: true });
     const r = detectRole(this.data.phone);
@@ -119,6 +140,7 @@ Page({
       wx.setStorageSync('userInfo', resp.userInfo);
       getApp().globalData.currentUser = resp.userInfo;
       wx.showToast({ title: '欢迎，' + resp.userInfo.nickname, icon: 'success' });
+      this.collapsePhone();
       setTimeout(() => this.redirectByRole(), 600);
     } catch (e) {
       wx.showToast({ title: (e && e.msg) || '登录失败，请检查后端', icon: 'none' });
@@ -150,10 +172,6 @@ Page({
     } finally {
       this.setData({ loggingIn: false });
     }
-  },
-
-  onGetPhone(e) {
-    if (e.detail && e.detail.code) console.log('[PhoneNumber] code:', e.detail.code);
   },
 
   redirectByRole() {
