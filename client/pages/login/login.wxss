@@ -4,169 +4,46 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 48rpx;
 }
 
-.brand-top {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12rpx;
-  margin-top: 100rpx;
-}
-.brand-logo {
-  width: 48rpx;
-  height: 48rpx;
-}
-.brand-name {
-  font-size: 38rpx;
-  font-weight: 800;
-  color: #ff6b35;
-  letter-spacing: 4rpx;
-}
-
-.hero {
-  width: 100%;
-  height: 360rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 32rpx;
-}
-.hero-img {
-  width: 360rpx;
-  height: 360rpx;
-}
-
-.promo {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-bottom: 56rpx;
-}
-.promo-title {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: #1f2937;
-  letter-spacing: 2rpx;
-}
-.promo-price {
-  display: flex;
-  align-items: baseline;
-  margin: 8rpx 0;
-}
-.promo-num {
-  font-size: 96rpx;
-  font-weight: 900;
-  color: #ff6b35;
-  line-height: 1;
-}
-.promo-unit {
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #ff6b35;
-  margin-left: 4rpx;
-}
-.promo-sub {
-  font-size: 26rpx;
-  color: #9ca3af;
-  margin-top: 4rpx;
-}
+.hero { width: 100%; }
+.hero-img { width: 100%; display: block; }
 
 .btns {
   width: 100%;
+  padding: 0 48rpx;
   display: flex;
   flex-direction: column;
-  gap: 20rpx;
+  gap: 24rpx;
+  margin-top: 48rpx;
 }
 
-.btn-primary {
-  width: 100%;
-  height: 96rpx;
-  background: #ff6b35;
-  border-radius: 48rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12rpx;
-  box-shadow: 0 8rpx 24rpx rgba(255, 107, 53, 0.3);
-  transition: transform 0.12s;
-}
-.btn-primary:active {
-  transform: scale(0.98);
-}
-.btn-primary.disabled {
-  background: #d1d5db;
-  box-shadow: none;
-}
-.btn-primary .btn-t {
-  color: #fff;
-  font-size: 32rpx;
-  font-weight: 600;
-  letter-spacing: 2rpx;
-}
+.btn-ic { width: 36rpx; height: 36rpx; margin-right: 8rpx; vertical-align: middle; }
 
-.btn-secondary {
-  width: 100%;
-  height: 96rpx;
-  background: #fff;
-  border-radius: 48rpx;
-  border: 2rpx solid #ff6b35;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12rpx;
-  transition: background 0.12s;
-}
-.btn-secondary:active {
-  background: #fff7f3;
-}
-.btn-secondary .btn-t {
-  color: #ff6b35;
-  font-size: 32rpx;
-  font-weight: 600;
-  letter-spacing: 2rpx;
-}
-
-.btn-ic {
-  width: 36rpx;
-  height: 36rpx;
-}
+.btn-primary::after { border: none; }
+.btn-secondary::after { border: none; }
 
 .agree-row {
   display: flex;
   align-items: flex-start;
   margin-top: 40rpx;
+  padding: 0 48rpx;
   font-size: 24rpx;
   color: #9ca3af;
+  width: 100%;
 }
 .agree-box {
-  width: 32rpx;
-  height: 32rpx;
+  width: 32rpx; height: 32rpx;
   border-radius: 50%;
   border: 2rpx solid #d1d5db;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 2rpx;
-  margin-right: 12rpx;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2rpx; margin-right: 12rpx;
   transition: all 0.15s;
 }
-.agree-box.on {
-  background: #ff6b35;
-  border-color: #ff6b35;
-}
-.agree-box image {
-  width: 18rpx;
-  height: 18rpx;
-}
-.agree-txt {
-  line-height: 1.6;
-}
-.link {
-  color: #ff6b35;
-}
+.agree-box.on { background: #ff6b35; border-color: #ff6b35; }
+.agree-box image { width: 18rpx; height: 18rpx; }
+.agree-txt { line-height: 1.6; }
+.link { color: #ff6b35; }
 
 .dev-entry {
   margin-top: 32rpx;
@@ -175,97 +52,52 @@
   padding: 8rpx 20rpx;
 }
 
-.mask {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: 200;
+.panel-hd {
+  padding: 32rpx 40rpx 0;
+  text-align: center;
 }
-.sheet {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #fff;
-  border-radius: 32rpx 32rpx 0 0;
-  z-index: 201;
+.panel-t { font-size: 32rpx; font-weight: 700; color: #1f2937; }
+
+.panel-body {
+  padding: 24rpx 40rpx 48rpx;
   padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
 }
-.sheet-hd {
+
+.code-row {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2rpx solid #ebedf0;
+}
+.code-row .van-field { flex: 1; }
+.code-btn {
+  font-size: 26rpx;
+  color: #ff6b35;
+  padding: 0 20rpx;
+  white-space: nowrap;
+}
+.code-btn.disabled { color: #c8c9cc; }
+
+.panel-submit { margin-top: 48rpx; }
+
+.dev-panel { padding: 0 0 48rpx; }
+.dev-item {
+  display: flex;
   align-items: center;
   padding: 32rpx 40rpx;
   border-bottom: 2rpx solid #f3f4f6;
 }
-.sheet-t {
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #1f2937;
+.dev-item:active { background: #f9fafb; }
+.dev-ic {
+  width: 72rpx; height: 72rpx;
+  border-radius: 50%;
+  margin-right: 24rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28rpx; font-weight: 700; color: #fff;
 }
-.sheet-x {
-  width: 48rpx;
-  height: 48rpx;
-}
-.sheet-body {
-  padding: 40rpx 40rpx 32rpx;
-}
-
-.field {
-  display: flex;
-  align-items: center;
-  padding: 28rpx 0;
-  border-bottom: 2rpx solid #f3f4f6;
-  position: relative;
-}
-field.focus {
-  border-bottom-color: #ff6b35;
-  border-bottom-width: 3rpx;
-}
-.field.error {
-  border-bottom-color: #dc2626;
-}
-.field-pfx {
-  font-size: 30rpx;
-  color: #6b7280;
-  margin-right: 20rpx;
-  padding-right: 20rpx;
-  border-right: 2rpx solid #e5e7eb;
-}
-.field-in {
-  flex: 1;
-  font-size: 32rpx;
-  color: #1f2937;
-}
-.field-clear {
-  width: 40rpx;
-  height: 40rpx;
-}
-.field-err {
-  font-size: 22rpx;
-  color: #dc2626;
-  margin-top: 8rpx;
-}
-.code-btn {
-  font-size: 28rpx;
-  color: #ff6b35;
-  padding-left: 20rpx;
-  border-left: 2rpx solid #e5e7eb;
-}
-.code-btn.disabled {
-  color: #9ca3af;
-}
-
-.dev-line {
-  display: flex;
-  justify-content: space-between;
-  padding: 24rpx 40rpx;
-  font-size: 28rpx;
-}
-.dev-k {
-  color: #9ca3af;
-}
-.dev-v {
-  color: #374151;
-  font-family: "DIN Alternate", sans-serif;
-}
+.ic-user { background: #ff6b35; }
+.ic-stu { background: #10b981; }
+.ic-admin { background: #6366f1; }
+.dev-info { flex: 1; }
+.dev-name { font-size: 28rpx; color: #1f2937; display: block; }
+.dev-phone { font-size: 24rpx; color: #9ca3af; margin-top: 4rpx; display: block; }
+.dev-arr { width: 32rpx; height: 32rpx; }

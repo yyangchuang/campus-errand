@@ -29,7 +29,7 @@
     <view wx:for="{{packages}}" wx:key="index" class="exp-card">
       <image class="exp-del" src="{{icons.x_gray}}" mode="aspectFit" catchtap="removePackage" data-idx="{{index}}" />
       <view class="exp-head">
-        <text class="tag {{item.ptype === 'small' ? 'tag-gray' : item.ptype === 'mid' ? 'tag-orange' : item.ptype === 'big' ? 'tag-red' : 'tag-orange'}}">{{item.ptype === 'small' ? '小包裹' : item.ptype === 'mid' ? '中包裹' : item.ptype === 'big' ? '大包裹' : '急件'}} ¥{{item.price}}</text>
+        <van-tag plain round custom-class="pkg-type-tag pkg-type-{{item.ptype}}">{{item.ptype === 'small' ? '小包裹' : item.ptype === 'mid' ? '中包裹' : item.ptype === 'big' ? '大包裹' : '急件'}} ¥{{item.price}}</van-tag>
         <text wx:if="{{item.name}}" class="exp-name">{{item.name}}</text>
       </view>
       <view class="exp-info">
@@ -38,8 +38,8 @@
         <text class="hl">尾号 {{item.tail}}</text>
       </view>
       <view class="exp-foot">
-        <text class="tag tag-gray">{{item.express}}</text>
-        <text>尾号 {{item.tail}}</text>
+        <van-tag plain round type="default">{{item.express}}</van-tag>
+        <text class="exp-tail">尾号 {{item.tail}}</text>
       </view>
     </view>
 
@@ -90,16 +90,14 @@
       <text>¥{{totalPrice}}</text>
       <text class="sticky-sub">{{pkgCount}} 个快递</text>
     </view>
-    <button class="btn-primary" bindtap="submitOrder">立即发布</button>
+    <van-button type="primary" round block class="sticky-btn" bindtap="submitOrder">立即发布</van-button>
   </view>
 </view>
 
-<view class="sheet-mask" wx:if="{{showSheet}}" bindtap="closeSheet"></view>
-<view class="sheet-wrap" wx:if="{{showSheet}}">
+<van-popup show="{{showSheet}}" position="bottom" round closeable bind:close="closeSheet">
   <block wx:if="{{sheetStep === 1}}">
     <view class="sheet-title">
       <text>手动填写快递信息</text>
-      <image class="sheet-close" src="{{icons.x_orange}}" mode="aspectFit" bindtap="closeSheet" />
     </view>
     <scroll-view class="sheet-scroll" scroll-y>
       <view class="sheet-switch" bindtap="chooseScan">
@@ -138,7 +136,6 @@
   <block wx:if="{{sheetStep === 2}}">
     <view class="sheet-title">
       <text>识别成功！确认一下</text>
-      <image class="sheet-close" src="{{icons.x_orange}}" mode="aspectFit" bindtap="closeSheet" />
     </view>
     <scroll-view class="sheet-scroll" scroll-y>
       <view class="sheet-switch" bindtap="switchToManual">
@@ -166,13 +163,11 @@
     </scroll-view>
     <button class="btn-primary confirm-btn" bindtap="confirmAddPackage">确认添加</button>
   </block>
-</view>
+</van-popup>
 
-<view class="sheet-mask" wx:if="{{showEtaSheet}}" bindtap="closeEtaSheet"></view>
-<view class="eta-sheet" wx:if="{{showEtaSheet}}">
+<van-popup show="{{showEtaSheet}}" position="bottom" round closeable bind:close="closeEtaSheet">
   <view class="eta-sheet-title">
     <text>希望送达</text>
-    <image class="sheet-close" src="{{icons.x_orange}}" mode="aspectFit" bindtap="closeEtaSheet" />
   </view>
   <scroll-view class="eta-sheet-scroll" scroll-y>
 
@@ -212,4 +207,4 @@
     </view>
 
   </scroll-view>
-</view>
+</van-popup>

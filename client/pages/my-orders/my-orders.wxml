@@ -1,11 +1,8 @@
 <view class="page">
   <block wx:if="{{!loggedIn}}">
-    <view class="empty">
-      <image class="empty-emoji" src="{{icons.shield_gray}}" mode="aspectFit" />
-      <text class="empty-text">请先登录</text>
-      <text class="empty-sub">登录后查看我的订单</text>
-      <button class="btn-login-empty" bindtap="goLogin">立即登录</button>
-    </view>
+    <van-empty description="登录后查看我的订单">
+      <van-button round type="primary" bindtap="goLogin">立即登录</van-button>
+    </van-empty>
   </block>
 
   <block wx:else>
@@ -14,28 +11,20 @@
       <text class="page-sub">共 {{orderList.length}} 单</text>
     </view>
 
-    <scroll-view class="tabs" scroll-x enable-flex scroll-with-animation>
-      <view wx:for="{{filterTabs}}" wx:key="key"
-            class="tab {{filterStatus === item.key ? 'active' : ''}}"
-            data-key="{{item.key}}" bindtap="filterChange">
-        <text>{{item.label}}</text>
-      </view>
-    </scroll-view>
+    <van-tabs active="{{filterActive}}" bind:change="onTabChange" sticky swipeable>
+      <van-tab wx:for="{{filterTabs}}" wx:key="key" title="{{item.label}}" name="{{item.key}}" />
+    </van-tabs>
 
     <block wx:if="{{filteredList.length === 0}}">
-      <view class="empty">
-        <image class="empty-emoji" src="{{icons.package_gray}}" mode="aspectFit" />
-        <text class="empty-text">{{filterStatus === 'all' ? '还没有订单' : '当前状态下没有订单'}}</text>
-        <text class="empty-sub">{{filterStatus === 'all' ? '去发布第一个订单吧' : '试试其他筛选条件'}}</text>
-      </view>
+      <van-empty description="{{filterStatus === 'all' ? '还没有订单，去发布第一个吧' : '当前状态下没有订单'}}" />
     </block>
 
     <block wx:else>
       <view wx:for="{{filteredList}}" wx:key="id" class="order-card" bindtap="goDetail" data-id="{{item.id}}">
         <view class="oc-head">
           <view class="oc-tags">
-            <text class="tag {{item.statusTag.cls}}">{{item.statusTag.label}}</text>
-            <text wx:if="{{item.takeMode === 'assign'}}" class="tag tag-orange">派单</text>
+            <van-tag type="{{item.statusTagType}}" plain="{{item.statusTagPlain}}" round>{{item.statusLabel}}</van-tag>
+            <van-tag wx:if="{{item.takeMode === 'assign'}}" type="warning" plain round custom-class="assign-tag">派单</van-tag>
           </view>
           <text class="oc-time">{{item.timeLabel}}</text>
         </view>
@@ -50,10 +39,10 @@
           </view>
         </view>
         <view class="oc-meta">
-          <text class="pkg-tags">
-            <text wx:if="{{item.packages.length > 0}}" class="tag tag-gray">{{item.packages.length}}件</text>
+          <text>
+            <van-tag plain round custom-class="pkg-count">{{item.packages.length}}件</van-tag>
           </text>
-          <text wx:if="{{item.urgent}}" class="tag tag-orange">急件</text>
+          <van-tag wx:if="{{item.urgent}}" type="primary" round custom-class="urgent-tag">急件</van-tag>
         </view>
         <view class="oc-foot">
           <text class="oc-reward">¥{{item.total}}</text>

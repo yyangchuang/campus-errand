@@ -9,34 +9,6 @@
 .page-title { font-size: 34rpx; font-weight: 700; color: #1f2937; letter-spacing: -0.5rpx; }
 .page-sub { font-size: 24rpx; color: #9ca3af; }
 
-.tabs {
-  display: flex;
-  background: #fff;
-  padding: 0 24rpx;
-  border-bottom: 2rpx solid #e5e7eb;
-}
-.tabs .tab {
-  flex: 1;
-  text-align: center;
-  padding: 24rpx 0;
-  font-size: 28rpx;
-  color: #6b7280;
-  position: relative;
-  transition: color 0.12s;
-}
-.tabs .tab.active { color: #ff6b35; font-weight: 600; }
-.tabs .tab.active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 40rpx;
-  height: 4rpx;
-  background: #ff6b35;
-  border-radius: 2rpx;
-}
-
 .order-card {
   background: #fff;
   border-radius: 20rpx;
@@ -53,6 +25,7 @@
   align-items: flex-start;
   margin-bottom: 10rpx;
 }
+.oc-tags { display: flex; gap: 8rpx; flex-wrap: wrap; align-items: center; }
 .oc-time { font-size: 22rpx; color: #9ca3af; }
 .oc-reward {
   font-size: 44rpx;
@@ -78,10 +51,12 @@
   color: #6b7280;
   margin-top: 12rpx;
   display: flex;
-flex-wrap: wrap;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 12rpx;
 }
-.pkg-tags { display: flex; }
+.pkg-count { }
+.urgent-tag { margin-left: auto; }
 
 .oc-foot {
   display: flex;
@@ -90,4 +65,11 @@ flex-wrap: wrap;
   margin-top: 16rpx;
   padding-top: 16rpx;
   border-top: 2rpx solid #f3f4f6;
+}
+.oc-detail { font-size: 24rpx; color: #9ca3af; }
+
+.assign-tag {
+  --van-tag-warning-color: #f59e0b;
+  --van-tag-warning-background: #fffbeb;
+  --van-tag-warning-border-color: #fcd34d;
 }

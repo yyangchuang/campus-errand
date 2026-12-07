@@ -1,0 +1,13 @@
+target/*.original
+target/classes/
+target/generated-sources/
+target/maven-status/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+settings.xml
+*.tar.gz
+.env.prod
+data/

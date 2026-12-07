@@ -35,16 +35,29 @@
   margin-bottom: 6rpx;
   display: flex;
   align-items: center;
+  gap: 10rpx;
 }
 
-.p-name .tag {
-  margin-left: 10rpx;
+.role-tag {
+  margin-left: 0;
   font-size: 20rpx;
-  padding: 2rpx 12rpx;
-  border-radius: 8rpx;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-  border: none;
+  padding: 0 10rpx;
+  line-height: 1.6;
+}
+.role-tag-runner {
+  background: rgba(255,255,255,0.2) !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,0.3) !important;
+}
+.role-tag-admin {
+  background: rgba(255,255,255,0.2) !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,0.3) !important;
+}
+.role-tag-user {
+  background: rgba(255,255,255,0.2) !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,0.3) !important;
 }
 
 .p-sub {
@@ -157,7 +170,7 @@
   display: block;
 }
 
-.card {
+.price-card {
   background: #fff;
   border-radius: 20rpx;
   margin: 0 24rpx 20rpx;
@@ -195,32 +208,14 @@
   color: #ff6b35;
 }
 
-.menu-item {
-  display: flex;
-  align-items: center;
-  padding: 24rpx 0;
-  border-bottom: 2rpx solid #f3f4f6;
-  font-size: 28rpx;
-  color: #1f2937;
+.menu-group {
+  margin: 0 24rpx 20rpx;
+  border-radius: 20rpx !important;
+  overflow: hidden;
 }
 
-.menu-item:last-child {
-  border-bottom: none;
-}
-
-.mi {
-  width: 36rpx;
-  height: 36rpx;
-  margin-right: 16rpx;
-  flex-shrink: 0;
-}
-
-.mt {
-  flex: 1;
-}
-
-.mt-danger {
-  color: #ef4444;
+.menu-danger {
+  color: #ef4444 !important;
 }
 
 .ver {
@@ -228,39 +223,4 @@
   font-size: 22rpx;
   color: #9ca3af;
   padding: 40rpx 0 20rpx;
-}
-
-.empty {
-  text-align: center;
-  padding: 200rpx 80rpx calc(200rpx + env(safe-area-inset-bottom));
-}
-
-.empty-text {
-  font-size: 38rpx;
-  color: #1f2937;
-  font-weight: 600;
-  margin-bottom: 12rpx;
-  display: block;
-}
-
-.empty-sub {
-  font-size: 26rpx;
-  color: #9ca3af;
-  display: block;
-  margin-bottom: 40rpx;
-}
-
-.btn-login-empty {
-  background: #ff6b35;
-  color: #fff;
-  border-radius: 40rpx;
-  font-size: 30rpx;
-  padding: 20rpx 80rpx;
-  display: inline-block;
-  border: none;
-  line-height: 1;
-}
-
-.btn-login-empty::after {
-  border: none;
 }

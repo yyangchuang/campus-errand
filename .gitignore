@@ -34,3 +34,7 @@ server/data/
 h5/node_modules/
 h5/dist/
 h5/.vite/
+
+# 小程序 npm 构建产物
+client/node_modules/
+client/miniprogram_npm/

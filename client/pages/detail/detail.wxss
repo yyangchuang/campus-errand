@@ -36,8 +36,12 @@
   border-color: #6b7280;
 }
 .dt-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12rpx; }
-.dt-tags { display: flex; }
-.dt-tags .tag { background: rgba(255,255,255,0.2); color: #fff; border: none; }
+.dt-tags { display: flex; gap: 8rpx; }
+.dt-tag {
+  color: #fff !important;
+  background: rgba(255,255,255,0.2) !important;
+  border-color: rgba(255,255,255,0.3) !important;
+}
 .dt-price {
   font-size: 52rpx;
   font-weight: 800;
@@ -55,14 +59,37 @@
   border-bottom: 2rpx solid #f3f4f6;
 }
 .pkg-row:last-of-type { border-bottom: none; }
-.pkg-left { display: flex; align-items: center; flex: 1; }
-.pkg-name { font-size: 24rpx; color: #6b7280; }
+.pkg-left { display: flex; align-items: center; flex: 1; gap: 10rpx; }
+.pkg-name { font-size: 24rpx; color: #6b7280; margin-left: 4rpx; }
 .pkg-price {
   font-size: 28rpx;
   color: #ff6b35;
   font-weight: 700;
   font-family: "DIN Alternate", sans-serif;
 }
+.pkg-type-tag { font-size: 22rpx !important; }
+.pkg-type-small {
+  color: #6b7280 !important;
+  background: #f3f4f6 !important;
+  border-color: #e5e7eb !important;
+}
+.pkg-type-mid {
+  color: #ff6b35 !important;
+  background: #fff7f3 !important;
+  border-color: #ffd4c2 !important;
+}
+.pkg-type-big {
+  color: #dc2626 !important;
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+}
+.pkg-type-urgent {
+  color: #ff6b35 !important;
+  background: #fff7f3 !important;
+  border-color: #ffd4c2 !important;
+}
+.pkg-express-tag { font-size: 22rpx !important; }
+
 .pkg-total {
   display: flex;
   justify-content: space-between;
@@ -98,13 +125,13 @@
   padding: 16rpx 20rpx;
   margin-bottom: 10rpx;
 }
-.exp-head { display: flex; align-items: center; margin-bottom: 6rpx; flex-wrap: wrap; }
+.exp-head { display: flex; align-items: center; margin-bottom: 6rpx; flex-wrap: wrap; gap: 8rpx; }
 .exp-info { font-size: 26rpx; color: #1f2937; font-weight: 500; }
 
 .info-row {
   display: flex;
   align-items: flex-start;
-padding: 10rpx 0;
+  padding: 10rpx 0;
   font-size: 26rpx;
   color: #1f2937;
 }
@@ -114,7 +141,7 @@ padding: 10rpx 0;
 .progress-card { padding-bottom: 20rpx; }
 .flow-item {
   display: flex;
-position: relative;
+  position: relative;
   padding-bottom: 24rpx;
 }
 .flow-item:last-child { padding-bottom: 0; }
@@ -177,15 +204,16 @@ position: relative;
 .contact-name { font-size: 28rpx; font-weight: 600; color: #1f2937; }
 .contact-sub { font-size: 22rpx; color: #9ca3af; margin-top: 2rpx; }
 .call-btn {
-  background: #ff6b35;
-  color: #fff;
-  border: none;
-  border-radius: 40rpx;
-  padding: 14rpx 32rpx;
-  font-size: 26rpx;
-  font-weight: 500;
+  background: #ff6b35 !important;
+  border-color: #ff6b35 !important;
+  padding: 14rpx 32rpx !important;
+  font-size: 26rpx !important;
+  font-weight: 500 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6rpx;
 }
-.call-btn:active { background: #e55a2b; }
+.call-btn .cb-ic { margin-right: 0 !important; }
 .empty-hint { text-align: center; padding: 32rpx; color: #9ca3af; font-size: 24rpx; }
 
 .detail-actions {
@@ -198,7 +226,7 @@ position: relative;
   padding: 16rpx 24rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   display: flex;
-z-index: 100;
+  gap: 16rpx;
+  z-index: 100;
 }
-.detail-actions .btn-primary { flex: 1; padding: 22rpx 0; }
-.detail-actions .btn-ghost { flex: 1; padding: 22rpx 0; }
+.action-btn { flex: 1 !important; padding: 22rpx 0 !important; }

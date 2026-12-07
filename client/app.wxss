@@ -1,3 +1,16 @@
+page {
+  --van-primary-color: #ff6b35;
+  --van-button-primary-background: #ff6b35;
+  --van-button-primary-border-color: #ff6b35;
+  --van-button-primary-active-background: #e55a2b;
+  --van-button-primary-active-border-color: #e55a2b;
+  --van-field-label-color: #1f2937;
+  --van-field-input-text-color: #1f2937;
+  --van-popup-background: #ffffff;
+  --van-tag-primary-color: #ff6b35;
+  --van-tag-primary-background: #fff7f3;
+}
+
 .ci { width: 36rpx; height: 36rpx; margin-right: 12rpx; flex-shrink: 0; }
 .arr { width: 28rpx; height: 28rpx; flex-shrink: 0; }
 .sheet-close { width: 40rpx; height: 40rpx; }

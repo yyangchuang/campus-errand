@@ -1,32 +1,31 @@
 <view class="login-page">
-  <view class="brand-top">
-    <image class="brand-logo" src="{{icons.runner_orange}}" mode="aspectFit" />
-    <text class="brand-name">校园跑腿</text>
-  </view>
-
   <view class="hero">
-    <image class="hero-img" src="/assets/login_bg.jpg" mode="aspectFit" />
-  </view>
-
-  <view class="promo">
-    <text class="promo-title">新人首单立减</text>
-    <view class="promo-price">
-      <text class="promo-num">5</text>
-      <text class="promo-unit">元</text>
-    </view>
-    <text class="promo-sub">代取快递 · 30 分钟达</text>
+    <image class="hero-img" src="/assets/login_bg.jpg" mode="widthFix" />
   </view>
 
   <view class="btns">
-    <view class="btn-primary {{!agreed || loggingIn ? 'disabled' : ''}}" bindtap="onWechatLogin">
+    <van-button
+      class="btn-primary"
+      type="primary"
+      block
+      round
+      disabled="{{!agreed || loggingIn}}"
+      loading="{{loggingIn}}"
+      bindtap="onWechatLogin">
       <image class="btn-ic" src="{{icons.wechat_white}}" mode="aspectFit" />
-      <text class="btn-t">微信一键登录</text>
-    </view>
+      <text>微信一键登录</text>
+    </van-button>
 
-    <view class="btn-secondary" bindtap="expandPhone">
+    <van-button
+      class="btn-secondary"
+      plain
+      block
+      round
+      type="primary"
+      bindtap="showPhonePanel">
       <image class="btn-ic" src="{{icons.mobile_orange}}" mode="aspectFit" />
-      <text class="btn-t">手机号快捷登录</text>
-    </view>
+      <text>手机号快捷登录</text>
+    </van-button>
   </view>
 
   <view class="agree-row" bindtap="toggleAgree">
@@ -36,7 +35,82 @@
     <text class="agree-txt">我已阅读并同意<text class="link">《服务协议》</text>和<text class="link">《隐私政策》</text></text>
   </view>
 
-  <view class="dev-entry" bindtap="showPhonePanel" wx:if="{{showDevEntry}}">
+  <view class="dev-entry" bindtap="showDevPanel" wx:if="{{showDevEntry}}">
     <text>测试账号</text>
   </view>
 </view>
+
+<van-popup show="{{showPhonePanel}}" position="bottom" round closeable bind:close="hidePhonePanel">
+  <view class="panel-hd">
+    <text class="panel-t">手机号登录</text>
+  </view>
+  <view class="panel-body">
+    <van-field
+      value="{{phone}}"
+      label="手机号"
+      placeholder="请输入手机号"
+      type="tel"
+      maxlength="11"
+      error="{{!!phoneError}}"
+      error-message="{{phoneError}}"
+      border="{{false}}"
+      bind:change="onPhoneInput"
+      bind:focus="onPhoneFocus"
+      bind:blur="onPhoneBlur"
+    />
+    <view class="code-row">
+      <van-field
+        value="{{code}}"
+        label="验证码"
+        placeholder="6位验证码"
+        type="number"
+        maxlength="6"
+        border="{{false}}"
+        bind:change="onCodeInput"
+      />
+      <view class="code-btn {{codeCountdown > 0 ? 'disabled' : ''}}" bindtap="sendCode">
+        {{codeCountdown > 0 ? codeCountdown + 's' : '获取验证码'}}
+      </view>
+    </view>
+    <van-button
+      class="panel-submit"
+      type="primary"
+      block
+      round
+      disabled="{{!canLogin || !agreed || loggingIn}}"
+      loading="{{loggingIn}}"
+      bindtap="onPhoneLogin">
+      登录
+    </van-button>
+  </view>
+</van-popup>
+
+<van-popup show="{{showDevPanel}}" position="bottom" round closeable bind:close="hideDevPanel">
+  <view class="panel-hd"><text class="panel-t">快速进入（测试）</text></view>
+  <view class="panel-body dev-panel">
+    <view class="dev-item" data-phone="13500000001" bindtap="quickLogin">
+      <view class="dev-ic ic-user"></view>
+      <view class="dev-info">
+        <text class="dev-name">跑腿员（骑手）</text>
+        <text class="dev-phone">1350000xxxx</text>
+      </view>
+      <image class="dev-arr" src="{{icons.chevron_gray}}" mode="aspectFit" />
+    </view>
+    <view class="dev-item" data-phone="13800000001" bindtap="quickLogin">
+      <view class="dev-ic ic-stu"></view>
+      <view class="dev-info">
+        <text class="dev-name">普通学生</text>
+        <text class="dev-phone">1380000xxxx</text>
+      </view>
+      <image class="dev-arr" src="{{icons.chevron_gray}}" mode="aspectFit" />
+    </view>
+    <view class="dev-item" data-phone="13400000001" bindtap="quickLogin">
+      <view class="dev-ic ic-admin"></view>
+      <view class="dev-info">
+        <text class="dev-name">管理员</text>
+        <text class="dev-phone">1340000xxxx</text>
+      </view>
+      <image class="dev-arr" src="{{icons.chevron_gray}}" mode="aspectFit" />
+    </view>
+  </view>
+</van-popup>

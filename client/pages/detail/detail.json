@@ -1,1 +1,11 @@
-{ "navigationBarTitleText": "订单详情" }
+{
+  "navigationBarTitleText": "订单详情",
+  "usingComponents": {
+    "van-tag": "@vant/weapp/tag/index",
+    "van-steps": "@vant/weapp/steps/index",
+    "van-step": "@vant/weapp/step/index",
+    "van-button": "@vant/weapp/button/index",
+    "van-popup": "@vant/weapp/popup/index",
+    "van-empty": "@vant/weapp/empty/index"
+  }
+}

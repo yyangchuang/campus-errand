@@ -1,11 +1,8 @@
 <view class="page">
   <block wx:if="{{!loggedIn}}">
-    <view class="empty">
-      <image class="empty-emoji" src="{{icons.shield_gray}}" mode="aspectFit" />
-      <text class="empty-text">请先登录</text>
-      <text class="empty-sub">登录后查看待抢订单</text>
-      <button class="btn-login-empty" bindtap="goLogin">立即登录</button>
-    </view>
+    <van-empty description="登录后查看待抢订单">
+      <van-button round type="primary" bindtap="goLogin">立即登录</van-button>
+    </van-empty>
   </block>
 
   <block wx:else>
@@ -15,7 +12,7 @@
         <text>派单给我（{{assignList.length}}）</text>
       </view>
       <view wx:for="{{assignList}}" wx:key="id" class="order-card assign-card" bindtap="goDetail" data-id="{{item.id}}">
-        <view class="assign-badge">管理员派单</view>
+        <van-tag plain type="warning" round custom-class="assign-badge">管理员派单</van-tag>
         <view class="oc-head">
           <text class="oc-time">{{item.timeLabel}}</text>
           <text class="oc-reward">¥{{item.total}}</text>
@@ -32,11 +29,11 @@
         </view>
         <view class="oc-meta">
           <text>共{{item.pkgCount}}件 · 取件码 {{item.firstCode}}+</text>
-          <text wx:if="{{item.urgent}}" class="tag tag-orange">急件</text>
+          <van-tag wx:if="{{item.urgent}}" type="primary" round custom-class="meta-tag">急件</van-tag>
         </view>
         <view class="assign-actions">
-          <button class="btn-reject" catchtap="rejectAssign" data-id="{{item.id}}">拒绝</button>
-          <button class="btn-accept" catchtap="acceptAssign" data-id="{{item.id}}">接受</button>
+          <van-button plain round block custom-class="btn-half" catchtap="rejectAssign" data-id="{{item.id}}">拒绝</van-button>
+          <van-button round block custom-class="btn-half btn-accept" catchtap="acceptAssign" data-id="{{item.id}}">接受</van-button>
         </view>
       </view>
     </block>
@@ -63,18 +60,14 @@
         </view>
         <view class="oc-meta">
           <text>共{{item.pkgCount}}件</text>
-          <text wx:if="{{item.urgent}}" class="tag tag-orange">急件</text>
+          <van-tag wx:if="{{item.urgent}}" type="primary" round custom-class="meta-tag">急件</van-tag>
         </view>
-        <button class="btn-grab" catchtap="grabOrder" data-id="{{item.id}}">立即抢单</button>
+        <van-button type="primary" round block custom-class="btn-grab" catchtap="grabOrder" data-id="{{item.id}}">立即抢单</van-button>
       </view>
     </block>
 
     <block wx:if="{{assignList.length === 0 && grabList.length === 0}}">
-      <view class="empty">
-        <image class="empty-emoji" src="{{icons.runner_gray}}" mode="aspectFit" />
-        <text class="empty-text">暂无新订单</text>
-        <text class="empty-sub">稍后再来看看吧</text>
-      </view>
+      <van-empty description="暂无新订单，稍后再来看看吧" />
     </block>
   </block>
 </view>

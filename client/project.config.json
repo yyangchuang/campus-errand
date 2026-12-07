@@ -1,8 +1,7 @@
 {
   "description": "校园跑腿 - 代取快递微信小程序",
   "packOptions": {
-    "ignore": [],
-    "include": []
+    "ignore": [{ "type": "folder", "value": "node_modules" }]
   },
   "setting": {
     "bundle": false,
@@ -21,15 +20,20 @@
     "uglifyFileName": false,
     "uploadWithSourceMap": true,
     "useIsolateContext": true,
-    "nodeModules": false,
+    "nodeModules": true,
     "enhance": true,
     "useMultiFrameRuntime": false,
     "useApiHook": false,
     "useApiHostProcess": false,
     "showShadowRootInWxmlPanel": true,
-    "packNpmManually": false,
+    "packNpmManually": true,
     "enableEngineNative": false,
-    "packNpmRelationList": [],
+    "packNpmRelationList": [
+      {
+        "packageJsonPath": "./package.json",
+        "miniprogramNpmDistDir": "./"
+      }
+    ],
     "minifyWXSS": true,
     "showES6CompileOption": false,
     "minifyWXML": true,
@@ -45,7 +49,7 @@
     "condition": false
   },
   "compileType": "miniprogram",
-  "libVersion": "3.0.0",
+  "libVersion": "3.17.3",
   "appid": "wx2443dc2b9b657c23",
   "projectname": "campus-errand",
   "condition": {},

@@ -2,12 +2,12 @@ const { ICONS } = require("../../utils/icons.js");
 const api = require('../../utils/api.js');
 
 const STATUS_MAP = {
-  pending: { label: '已发布', cls: 'tag-orange' },
-  accepted: { label: '已接单', cls: 'tag-blue' },
-  delivering: { label: '运送中', cls: 'tag-blue' },
-  delivered: { label: '已送达', cls: 'tag-pink' },
-  completed: { label: '已完成', cls: 'tag-green' },
-  cancelled: { label: '已取消', cls: 'tag-gray' }
+  pending: { label: '已发布', tagType: 'primary', tagPlain: false },
+  accepted: { label: '已接单', tagType: 'primary', tagPlain: true },
+  delivering: { label: '运送中', tagType: 'primary', tagPlain: true },
+  delivered: { label: '已送达', tagType: 'success', tagPlain: false },
+  completed: { label: '已完成', tagType: 'success', tagPlain: false },
+  cancelled: { label: '已取消', tagType: 'default', tagPlain: true }
 };
 
 Page({
@@ -25,6 +25,7 @@ Page({
       { key: 'completed', label: '已完成' }
     ],
     filterStatus: 'all',
+    filterActive: 0,
     loggedIn: false
   },
   onShow() {
@@ -52,7 +53,7 @@ Page({
       const now = Date.now();
       this.setData({
         orderList: list.map(o => {
-          const st = STATUS_MAP[o.status] || { label: o.status, cls: 'tag-gray' };
+          const st = STATUS_MAP[o.status] || { label: o.status, tagType: 'default', tagPlain: true };
           const diff = now - o.createdAt;
           const m = Math.floor(diff / 60000);
           let timeLabel = '刚刚';
@@ -67,7 +68,8 @@ Page({
               cls: 'ptype-' + p.ptype
             })),
             statusLabel: st.label,
-            statusCls: st.cls,
+            statusTagType: st.tagType,
+            statusTagPlain: st.tagPlain,
             timeLabel
           };
         })
@@ -84,9 +86,10 @@ Page({
       : orderList.filter(o => o.status === filterStatus);
     this.setData({ filteredList: filtered });
   },
-  filterChange(e) {
-    const key = e.currentTarget.dataset.key;
-    this.setData({ filterStatus: key });
+  onTabChange(e) {
+    const key = e.detail.name !== undefined ? e.detail.name : e.detail;
+    const idx = this.data.filterTabs.findIndex(t => t.key === key);
+    this.setData({ filterStatus: key, filterActive: idx >= 0 ? idx : 0 });
     this.applyFilter();
   },
   goDetail(e) {

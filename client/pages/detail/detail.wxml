@@ -16,8 +16,8 @@
   <view class="detail-status {{isCancelled ? 'detail-status-cancel' : ''}}">
     <view class="dt-head">
       <view class="dt-tags">
-        <text class="tag" style="background:rgba(255,255,255,.25);color:#fff">{{order.statusLabel}}</text>
-        <text wx:if="{{order.takeMode === 'assign'}}" class="tag" style="background:rgba(255,255,255,.25);color:#fff">派单</text>
+        <van-tag plain round custom-class="dt-tag">{{order.statusLabel}}</van-tag>
+        <van-tag wx:if="{{order.takeMode === 'assign'}}" plain round custom-class="dt-tag">派单</van-tag>
       </view>
       <text class="dt-price">¥{{order.total}}</text>
     </view>
@@ -32,8 +32,8 @@
     </view>
     <view wx:for="{{order.packages}}" wx:key="index" class="pkg-row">
       <view class="pkg-left">
-        <text class="tag {{item.ptype === 'small' ? 'tag-gray' : item.ptype === 'mid' ? 'tag-orange' : item.ptype === 'big' ? 'tag-red' : 'tag-orange'}}">{{item.ptype === 'small' ? '小' : item.ptype === 'mid' ? '中' : item.ptype === 'big' ? '大' : '急'}}</text>
-        <text class="tag tag-gray">{{item.express}}</text>
+        <van-tag plain round custom-class="pkg-type-tag pkg-type-{{item.ptype}}">{{item.ptype === 'small' ? '小' : item.ptype === 'mid' ? '中' : item.ptype === 'big' ? '大' : '急'}}</van-tag>
+        <van-tag plain round type="default" custom-class="pkg-express-tag">{{item.express}}</van-tag>
         <text class="pkg-name">{{item.name}}</text>
       </view>
       <text class="pkg-price">¥{{item.price}}</text>
@@ -52,8 +52,8 @@
     <view wx:if="{{role === 'runner'}}" class="locked-area">
       <view wx:for="{{order.packages}}" wx:key="index" class="exp-card">
         <view class="exp-head">
-          <text class="tag {{item.ptype === 'small' ? 'tag-gray' : item.ptype === 'mid' ? 'tag-orange' : item.ptype === 'big' ? 'tag-red' : 'tag-orange'}}">{{item.ptype === 'small' ? '小包裹' : item.ptype === 'mid' ? '中包裹' : item.ptype === 'big' ? '大包裹' : '急件'}}</text>
-          <text class="tag tag-gray">{{item.express}}</text>
+          <van-tag plain round custom-class="pkg-type-tag pkg-type-{{item.ptype}}">{{item.ptype === 'small' ? '小包裹' : item.ptype === 'mid' ? '中包裹' : item.ptype === 'big' ? '大包裹' : '急件'}}</van-tag>
+          <van-tag plain round type="default" custom-class="pkg-express-tag">{{item.express}}</van-tag>
         </view>
         <view class="exp-info">
           <text class="hl">取件码 {{item.code}}</text>
@@ -119,19 +119,18 @@
           <view class="contact-sub"><text>跑腿员 · 已完成 {{runner.stats.completeCount}} 单</text></view>
         </view>
       </view>
-      <button class="call-btn" bindtap="callRunner">
-        <image class="cb-ic" src="{{icons.phone_gray}}" mode="aspectFit" />
-        <text>联系</text>
-      </button>
+      <van-button round custom-class="call-btn" bindtap="callRunner">
+        <image class="cb-ic" src="{{icons.phone_gray}}" mode="aspectFit" />联系
+      </van-button>
     </view>
     <view wx:else class="empty-hint"><text>还未接单</text></view>
   </view>
 
   <view wx:if="{{canCancel || canAccept || canDeliver || canArrive || canConfirm}}" class="detail-actions">
-    <button wx:if="{{canCancel}}" class="btn-ghost" bindtap="cancel">取消订单</button>
-    <button wx:if="{{canAccept}}" class="btn-primary" bindtap="accept">立即接单</button>
-    <button wx:if="{{canDeliver}}" class="btn-primary" bindtap="deliver">已取件，开始运送</button>
-    <button wx:if="{{canArrive}}" class="btn-primary" bindtap="arrive">已送达</button>
-    <button wx:if="{{canConfirm}}" class="btn-primary" bindtap="confirm">确认签收</button>
+    <van-button wx:if="{{canCancel}}" plain round block custom-class="action-btn" bindtap="cancel">取消订单</van-button>
+    <van-button wx:if="{{canAccept}}" type="primary" round block custom-class="action-btn" bindtap="accept">立即接单</van-button>
+    <van-button wx:if="{{canDeliver}}" type="primary" round block custom-class="action-btn" bindtap="deliver">已取件，开始运送</van-button>
+    <van-button wx:if="{{canArrive}}" type="primary" round block custom-class="action-btn" bindtap="arrive">已送达</van-button>
+    <van-button wx:if="{{canConfirm}}" type="primary" round block custom-class="action-btn" bindtap="confirm">确认签收</van-button>
   </view>
 </view>

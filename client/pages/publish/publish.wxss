@@ -87,7 +87,27 @@
   flex-wrap: wrap;
   margin-bottom: 10rpx;
 }
-.exp-head .tag { margin-right: 10rpx; }
+.pkg-type-tag { font-size: 22rpx !important; }
+.pkg-type-small {
+  color: #6b7280 !important;
+  background: #f3f4f6 !important;
+  border-color: #e5e7eb !important;
+}
+.pkg-type-mid {
+  color: #ff6b35 !important;
+  background: #fff7f3 !important;
+  border-color: #ffd4c2 !important;
+}
+.pkg-type-big {
+  color: #dc2626 !important;
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+}
+.pkg-type-urgent {
+  color: #ff6b35 !important;
+  background: #fff7f3 !important;
+  border-color: #ffd4c2 !important;
+}
 .exp-name { font-size: 24rpx; color: #6b7280; }
 .exp-info { font-size: 26rpx; color: #1f2937; font-weight: 500; }
 .exp-foot {
@@ -100,6 +120,7 @@
   font-size: 24rpx;
   color: #6b7280;
 }
+.exp-tail { color: #9ca3af; }
 
 .row-input {
   display: flex;
@@ -183,7 +204,7 @@
   letter-spacing: -0.5rpx;
 }
 .sticky-sub { font-size: 22rpx; color: #9ca3af; font-family: "PingFang SC", sans-serif; }
-.sticky-action .btn-primary { flex: 1; padding: 24rpx 0; border-radius: 44rpx; }
+.sticky-btn { flex: 1 !important; padding: 22rpx 0 !important; margin: 0 !important; }
 
 .sheet-mask {
   position: fixed;

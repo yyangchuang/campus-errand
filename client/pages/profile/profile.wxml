@@ -1,11 +1,8 @@
 <view class="page">
   <block wx:if="{{!loggedIn}}">
-    <view class="empty">
-      <image class="empty-emoji" src="{{icons.shield_gray}}" mode="aspectFit" />
-      <text class="empty-text">请先登录</text>
-      <text class="empty-sub">登录后查看个人信息</text>
-      <button class="btn-login-empty" bindtap="goLogin">立即登录</button>
-    </view>
+    <van-empty description="登录后查看个人信息">
+      <van-button round type="primary" bindtap="goLogin">立即登录</van-button>
+    </van-empty>
   </block>
 
   <block wx:else>
@@ -14,9 +11,9 @@
       <view class="ph-info">
         <view class="p-name">
           <text>{{user.nickname}}</text>
-          <text wx:if="{{user.role === 'runner'}}" class="tag tag-orange">跑腿员</text>
-          <text wx:elif="{{user.role === 'admin'}}" class="tag tag-blue">管理员</text>
-          <text wx:else class="tag tag-green">发单用户</text>
+          <van-tag wx:if="{{user.role === 'runner'}}" plain round custom-class="role-tag role-tag-runner">跑腿员</van-tag>
+          <van-tag wx:elif="{{user.role === 'admin'}}" plain round custom-class="role-tag role-tag-admin">管理员</van-tag>
+          <van-tag wx:else plain round custom-class="role-tag role-tag-user">发单用户</van-tag>
         </view>
         <text class="p-sub">校园跑腿 · {{user.role === 'runner' ? '正在接单' : '随时发布订单'}}</text>
       </view>
@@ -56,7 +53,7 @@
       </view>
     </view>
 
-    <view class="card">
+    <view class="price-card">
       <view class="card-title">
         <image class="ci" src="{{icons.coins_orange}}" mode="aspectFit" />
         <text>跑腿费标准（平台统一定价）</text>
@@ -79,28 +76,12 @@
       </view>
     </view>
 
-    <view class="card">
-      <view class="menu-item" wx:if="{{user.role !== 'runner'}}" bindtap="switchRole" data-role="runner">
-        <image class="mi" src="{{icons.wrench_gray}}" mode="aspectFit" />
-        <text class="mt">开发：切换为跑腿员视角</text>
-        <image class="arr" src="{{icons.chevron_gray}}" mode="aspectFit" />
-      </view>
-      <view class="menu-item" wx:if="{{user.role === 'runner'}}" bindtap="switchRole" data-role="user">
-        <image class="mi" src="{{icons.wrench_gray}}" mode="aspectFit" />
-        <text class="mt">开发：切换为发单用户视角</text>
-        <image class="arr" src="{{icons.chevron_gray}}" mode="aspectFit" />
-      </view>
-      <view class="menu-item" bindtap="goLegal">
-        <image class="mi" src="{{icons.shield_gray}}" mode="aspectFit" />
-        <text class="mt">服务协议与法律声明</text>
-        <image class="arr" src="{{icons.chevron_gray}}" mode="aspectFit" />
-      </view>
-      <view class="menu-item" bindtap="logout">
-        <image class="mi" src="{{icons.log_out_red}}" mode="aspectFit" />
-        <text class="mt mt-danger">退出登录</text>
-        <image class="arr" src="{{icons.chevron_gray}}" mode="aspectFit" />
-      </view>
-    </view>
+    <van-cell-group inset border="{{false}}" custom-class="menu-group">
+      <van-cell wx:if="{{user.role !== 'runner'}}" title="开发：切换为跑腿员视角" is-link bindtap="switchRole" data-role="runner" />
+      <van-cell wx:if="{{user.role === 'runner'}}" title="开发：切换为发单用户视角" is-link bindtap="switchRole" data-role="user" />
+      <van-cell title="服务协议与法律声明" is-link bindtap="goLegal" />
+      <van-cell title="退出登录" title-class="menu-danger" bindtap="logout" />
+    </van-cell-group>
 
     <view class="ver"><text>v1.0.0 · 校园跑腿</text></view>
   </block>

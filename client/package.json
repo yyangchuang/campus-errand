@@ -1,0 +1,8 @@
+{
+  "name": "campus-errand",
+  "version": "1.0.0",
+  "description": "校园跑腿微信小程序",
+  "dependencies": {
+    "@vant/weapp": "^1.11.7"
+  }
+}
