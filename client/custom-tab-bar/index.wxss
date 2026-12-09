@@ -17,7 +17,7 @@
 transition: color 0.15s;
   position: relative;
 }
-.tab-item.active { color: #ff6b35; }
+.tab-item.active { color: #ff5a1f; }
 .tab-item:active { background: #fafbfc; }
 .icon {
   width: 44rpx;
@@ -26,6 +26,6 @@ transition: color 0.15s;
 }
 .tab-item.active .icon { transform: scale(1.15); }
 .text {
-  font-size: 22rpx;
+  font-size: 26rpx;
   font-weight: 500;
 }

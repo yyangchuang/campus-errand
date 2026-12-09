@@ -67,7 +67,7 @@
 
 .role-tag {
   margin-left: 0;
-  font-size: 20rpx;
+  font-size: 26rpx;
   padding: 4rpx 14rpx;
   line-height: 1.6;
   font-weight: 600;
@@ -89,7 +89,7 @@
 }
 
 .p-sub {
-  font-size: 24rpx;
+  font-size: 26rpx;
   opacity: 0.85;
   letter-spacing: 0.5rpx;
 }
@@ -119,7 +119,7 @@
 }
 
 .p-stat-lbl {
-  font-size: 22rpx;
+  font-size: 26rpx;
   color: #6b7280;
   margin-top: 6rpx;
   display: block;
@@ -185,7 +185,7 @@
 .itab {
   padding: 6rpx 16rpx;
   border-radius: 10rpx;
-  font-size: 22rpx;
+  font-size: 26rpx;
   color: #9ca3af;
   background: rgba(255,255,255,0.1);
   margin-left: 8rpx;
@@ -212,7 +212,7 @@
 }
 
 .income-count {
-  font-size: 24rpx;
+  font-size: 26rpx;
   color: #9ca3af;
   margin-top: 4rpx;
   display: block;
@@ -269,7 +269,7 @@
 
 .ver {
   text-align: center;
-  font-size: 22rpx;
+  font-size: 26rpx;
   color: #9ca3af;
   padding: 40rpx 0 20rpx;
 }

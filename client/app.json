@@ -10,22 +10,22 @@
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#ff6b35",
+    "navigationBarBackgroundColor": "#ff5a1f",
     "navigationBarTitleText": "校园跑腿",
     "navigationBarTextStyle": "white",
-    "backgroundColor": "#f5f6f8"
+    "backgroundColor": "#F6F7F9"
   },
   "tabBar": {
     "custom": true,
-    "color": "#9aa0a6",
-    "selectedColor": "#ff6b35",
+    "color": "#9ca3af",
+    "selectedColor": "#ff5a1f",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/publish/publish", "text": "tab1" },
-      { "pagePath": "pages/pending/pending", "text": "tab2" },
-      { "pagePath": "pages/my-orders/my-orders", "text": "tab3" },
-      { "pagePath": "pages/profile/profile", "text": "tab4" }
+      { "pagePath": "pages/publish/publish", "text": "发单" },
+      { "pagePath": "pages/pending/pending", "text": "大厅" },
+      { "pagePath": "pages/my-orders/my-orders", "text": "订单" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
     ]
   },
   "permission": {

@@ -39,7 +39,7 @@
   top: -14rpx;
   left: 24rpx;
   color: #fff !important;
-  font-size: 20rpx;
+  font-size: 26rpx;
   padding: 6rpx 16rpx;
   font-weight: 700;
   background: linear-gradient(135deg, #D4A017, #f59e0b) !important;
@@ -54,7 +54,7 @@
   align-items: flex-start;
   margin-bottom: 12rpx;
 }
-.oc-time { font-size: 22rpx; color: #9ca3af; }
+.oc-time { font-size: 26rpx; color: #9ca3af; }
 .oc-reward {
   font-size: 48rpx;
   color: #ff6b35;
@@ -71,11 +71,11 @@
   margin: 8rpx 0;
 }
 .route-r1 { margin-bottom: 4rpx; }
-.dotg { color: #7FA97A; font-size: 16rpx; margin-right: 10rpx; }
-.doto { color: #ff6b35; font-size: 16rpx; margin-right: 10rpx; }
+.dotg { color: #7FA97A; font-size: 28rpx; margin-right: 10rpx; }
+.doto { color: #ff6b35; font-size: 28rpx; margin-right: 10rpx; }
 
 .oc-meta {
-  font-size: 24rpx;
+  font-size: 26rpx;
   color: #6b7280;
   margin-top: 16rpx;
   display: flex;

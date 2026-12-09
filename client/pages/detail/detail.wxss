@@ -4,7 +4,7 @@
   margin: 20rpx 28rpx;
   padding: 28rpx;
   background: linear-gradient(135deg, #eff6ff, #dbeafe);
-  border-radius: 24rpx;
+  border-radius: 32rpx;
   border: none;
   box-shadow: 0 4rpx 16rpx rgba(59, 130, 246, 0.1);
   position: relative;
@@ -16,7 +16,7 @@
 }
 .eta-row { display: flex; align-items: center; }
 .eta-body { flex: 1; }
-.eta-title { font-size: 24rpx; color: #6b7280; margin-bottom: 6rpx; font-weight: 500; }
+.eta-title { font-size: 26rpx; color: #6b7280; margin-bottom: 6rpx; font-weight: 500; }
 .eta-time-big {
   font-size: 44rpx;
   font-weight: 800;
@@ -28,7 +28,7 @@
 .detail-status {
   margin: 20rpx 28rpx;
   padding: 32rpx;
-  background: linear-gradient(135deg, #ff7a4a 0%, #ff6b35 60%, #e55a2b 100%);
+  background: linear-gradient(135deg, #ff6b35 0%, #ff5a1f 60%, #e54815 100%);
   border-radius: 28rpx;
   border: none;
   color: #fff;
@@ -58,12 +58,12 @@
   border-color: rgba(255,255,255,0.3) !important;
 }
 .dt-price {
-  font-size: 56rpx;
+  font-size: 64rpx;
   font-weight: 800;
   letter-spacing: -1rpx;
 }
 .dt-title { font-size: 30rpx; font-weight: 600; margin-bottom: 6rpx; position: relative; z-index: 1; }
-.dt-id { font-size: 22rpx; opacity: 0.85; position: relative; z-index: 1; }
+.dt-id { font-size: 26rpx; opacity: 0.85; position: relative; z-index: 1; }
 
 .pkg-row {
   display: flex;
@@ -74,21 +74,21 @@
 }
 .pkg-row:last-of-type { border-bottom: none; }
 .pkg-left { display: flex; align-items: center; flex: 1; gap: 10rpx; }
-.pkg-name { font-size: 24rpx; color: #6b7280; margin-left: 4rpx; }
+.pkg-name { font-size: 26rpx; color: #6b7280; margin-left: 4rpx; }
 .pkg-price {
   font-size: 28rpx;
-  color: #ff6b35;
+  color: #ff5a1f;
   font-weight: 700;
 }
-.pkg-type-tag { font-size: 22rpx !important; }
+.pkg-type-tag { font-size: 26rpx !important; }
 .pkg-type-small {
   color: #6b7280 !important;
   background: #f3f4f6 !important;
   border-color: #e5e7eb !important;
 }
 .pkg-type-mid {
-  color: #ff6b35 !important;
-  background: #fff7f3 !important;
+  color: #ff5a1f !important;
+  background: #fff4ef !important;
   border-color: #ffd4c2 !important;
 }
 .pkg-type-big {
@@ -101,7 +101,7 @@
   background: #fef3c7 !important;
   border-color: #fde68a !important;
 }
-.pkg-express-tag { font-size: 22rpx !important; }
+.pkg-express-tag { font-size: 26rpx !important; }
 
 .pkg-total {
   display: flex;
@@ -115,7 +115,7 @@
 }
 .price-label {
   font-size: 36rpx;
-  color: #ff6b35;
+  color: #ff5a1f;
   font-weight: 800;
   letter-spacing: -0.5rpx;
 }
@@ -125,15 +125,15 @@
   text-align: center;
   padding: 40rpx;
   color: #9ca3af;
-  font-size: 24rpx;
+  font-size: 26rpx;
   background: #fafbfc;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   border: 2rpx dashed #e5e7eb;
 }
 .exp-card {
   background: #fafbfc;
   border: none;
-  border-radius: 20rpx;
+  border-radius: 24rpx;
   padding: 18rpx 24rpx;
   margin-bottom: 12rpx;
 }
@@ -148,7 +148,7 @@
   color: #1f2937;
 }
 .info-row .ic { margin-top: 10rpx; flex-shrink: 0; }
-.info-row .il { color: #9ca3af; font-size: 24rpx; width: 120rpx; flex-shrink: 0; }
+.info-row .il { color: #9ca3af; font-size: 26rpx; width: 120rpx; flex-shrink: 0; }
 
 .progress-card { padding-bottom: 20rpx; }
 .flow-item {
@@ -158,8 +158,8 @@
 }
 .flow-item:last-child { padding-bottom: 0; }
 .flow-dot {
-  width: 20rpx;
-  height: 20rpx;
+  width: 24rpx;
+  height: 24rpx;
   border-radius: 50%;
   background: #d1d5db;
   border: 4rpx solid #f3f4f6;
@@ -170,8 +170,8 @@
 }
 .flow-done .flow-dot { background: #7FA97A; border-color: #ecfdf5; }
 .flow-active .flow-dot {
-  background: #ff6b35;
-  border-color: #fff7f3;
+  background: #ff5a1f;
+  border-color: #fff4ef;
   animation: pulse 1.5s ease-in-out infinite;
   box-shadow: 0 0 0 8rpx rgba(255, 107, 53, 0.15);
 }
@@ -182,7 +182,7 @@
 }
 .flow-line {
   position: absolute;
-  left: 34rpx;
+  left: 38rpx;
   top: 32rpx;
   width: 2rpx;
   height: calc(100% - 8rpx);
@@ -193,13 +193,13 @@
 .flow-body { flex: 1; padding-bottom: 4rpx; }
 .flow-lbl { font-size: 28rpx; color: #374151; font-weight: 500; }
 .flow-done .flow-lbl { color: #1f2937; }
-.flow-active .flow-lbl { color: #ff6b35; font-weight: 600; }
+.flow-active .flow-lbl { color: #ff5a1f; font-weight: 600; }
 .flow-cancel .flow-lbl { color: #6b7280; text-decoration: line-through; }
-.flow-time { font-size: 22rpx; color: #9ca3af; margin-top: 4rpx; }
+.flow-time { font-size: 26rpx; color: #9ca3af; margin-top: 4rpx; }
 .flow-cancel .flow-time { color: #6b7280; }
 
-.proof-img { width: 100%; border-radius: 20rpx; border: 2rpx solid #e5e7eb; margin-top: 8rpx; }
-.proof-tip { text-align: center; font-size: 22rpx; color: #9ca3af; margin-top: 10rpx; }
+.proof-img { width: 100%; border-radius: 24rpx; border: 2rpx solid #e5e7eb; margin-top: 8rpx; }
+.proof-tip { text-align: center; font-size: 26rpx; color: #9ca3af; margin-top: 10rpx; }
 
 .contact-row {
   display: flex;
@@ -212,7 +212,7 @@
   width: 72rpx;
   height: 72rpx;
   border-radius: 50%;
-  background: linear-gradient(135deg, #fff7f3, #ffe8dc);
+  background: linear-gradient(135deg, #fff4ef, #ffd1c2);
   border: none;
   display: flex;
   align-items: center;
@@ -220,7 +220,7 @@
   font-size: 36rpx;
 }
 .contact-name { font-size: 28rpx; font-weight: 600; color: #1f2937; }
-.contact-sub { font-size: 22rpx; color: #9ca3af; margin-top: 2rpx; }
+.contact-sub { font-size: 26rpx; color: #9ca3af; margin-top: 2rpx; }
 .call-btn {
   background: linear-gradient(135deg, #7FA97A, #5d8a58) !important;
   border: none !important;
@@ -233,7 +233,7 @@
   box-shadow: 0 4rpx 16rpx rgba(127, 169, 122, 0.25) !important;
 }
 .call-btn .cb-ic { margin-right: 0 !important; }
-.empty-hint { text-align: center; padding: 32rpx; color: #9ca3af; font-size: 24rpx; }
+.empty-hint { text-align: center; padding: 32rpx; color: #9ca3af; font-size: 26rpx; }
 
 .detail-actions {
   position: fixed;

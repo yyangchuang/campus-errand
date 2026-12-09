@@ -1,4 +1,15 @@
 <view class="page">
+  <view class="publish-hero">
+    <view class="ph-inner">
+      <text class="ph-label">校园跑腿</text>
+      <text class="ph-title">快递取送</text>
+      <text class="ph-sub">选驿站 · 加快递 · 填地址 · 发单走人</text>
+    </view>
+    <view class="ph-deco ph-deco-1"></view>
+    <view class="ph-deco ph-deco-2"></view>
+    <view class="ph-deco ph-deco-3"></view>
+  </view>
+
   <view class="notice-bar">
     <text class="nb-text">温馨提示：易碎品/生鲜请选「急件」，不同地址建议分开发布</text>
   </view>
