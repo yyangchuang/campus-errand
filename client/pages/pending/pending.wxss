@@ -11,61 +11,79 @@
 
 .order-card {
   background: #fff;
-  border-radius: 20rpx;
-  margin: 12rpx 24rpx;
-  padding: 24rpx 28rpx;
-  border: 2rpx solid #e5e7eb;
-  transition: border-color 0.12s, background 0.12s;
+  border-radius: 24rpx;
+  margin: 16rpx 28rpx;
+  padding: 28rpx;
+  border: none;
+  box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.05);
+  transition: transform 0.12s;
 }
-.order-card:active { border-color: #ff6b35; background: #fff7f3; }
+.order-card:active { transform: scale(0.99); }
 
-.assign-card { border: 2rpx solid #f59e0b; position: relative; background: #fffbeb; }
+.assign-card {
+  border: none;
+  position: relative;
+  background: linear-gradient(135deg, #fffbeb 0%, #fff 60%);
+  box-shadow: 0 4rpx 20rpx rgba(212, 160, 23, 0.15);
+}
+.assign-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 6rpx;
+  background: linear-gradient(180deg, #D4A017, #f59e0b);
+  border-radius: 6rpx 0 0 6rpx;
+}
 .assign-badge {
   position: absolute;
-  top: -16rpx;
-  left: 28rpx;
+  top: -14rpx;
+  left: 24rpx;
   color: #fff !important;
   font-size: 20rpx;
-  padding: 4rpx 16rpx;
-  font-weight: 600;
-  background: #f59e0b !important;
-  border-color: #f59e0b !important;
+  padding: 6rpx 16rpx;
+  font-weight: 700;
+  background: linear-gradient(135deg, #D4A017, #f59e0b) !important;
+  border-color: transparent !important;
+  border-radius: 16rpx !important;
+  box-shadow: 0 4rpx 12rpx rgba(212, 160, 23, 0.3);
 }
 
 .oc-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 10rpx;
+  margin-bottom: 12rpx;
 }
 .oc-time { font-size: 22rpx; color: #9ca3af; }
 .oc-reward {
   font-size: 48rpx;
   color: #ff6b35;
   font-weight: 800;
-  font-family: "DIN Alternate", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   letter-spacing: -1rpx;
 }
 
 .oc-route {
   background: #fafbfc;
-  border-radius: 14rpx;
-  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  padding: 18rpx 20rpx;
   font-size: 26rpx;
-  border: 2rpx solid #f3f4f6;
+  border: none;
+  margin: 8rpx 0;
 }
 .route-r1 { margin-bottom: 4rpx; }
-.dotg { color: #22c55e; font-size: 16rpx; margin-right: 10rpx; }
+.dotg { color: #7FA97A; font-size: 16rpx; margin-right: 10rpx; }
 .doto { color: #ff6b35; font-size: 16rpx; margin-right: 10rpx; }
 
 .oc-meta {
   font-size: 24rpx;
   color: #6b7280;
-  margin-top: 12rpx;
+  margin-top: 16rpx;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx solid #f3f4f6;
 }
 .meta-tag { margin-left: auto; }
 
@@ -76,11 +94,11 @@
 }
 .btn-half { flex: 1; }
 .btn-accept {
-  --van-button-primary-background: #f59e0b;
-  --van-button-primary-border-color: #f59e0b;
-  --van-button-primary-active-background: #d97706;
-  --van-button-primary-active-border-color: #d97706;
+  background: linear-gradient(135deg, #7FA97A, #5d8a58) !important;
+  border: none !important;
+  box-shadow: 0 6rpx 20rpx rgba(127, 169, 122, 0.3) !important;
 }
+.btn-accept::after { border: none !important; }
 
 .btn-grab {
   margin-top: 16rpx;

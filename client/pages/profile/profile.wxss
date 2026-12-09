@@ -4,58 +4,86 @@
 }
 
 .profile-head {
-  padding: 48rpx 28rpx 56rpx;
-  background: linear-gradient(135deg, #ff6b35 0%, #e55a2b 100%);
+  padding: 80rpx 32rpx 80rpx;
+  background: linear-gradient(160deg, #ff8a5c 0%, #ff6b35 50%, #e55a2b 100%);
   color: #fff;
   position: relative;
-  border-radius: 0 0 32rpx 32rpx;
+  border-radius: 0 0 48rpx 48rpx;
   display: flex;
   align-items: center;
+  overflow: hidden;
+}
+.profile-head::before {
+  content: '';
+  position: absolute;
+  top: -60rpx;
+  right: -40rpx;
+  width: 240rpx;
+  height: 240rpx;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+}
+.profile-head::after {
+  content: '';
+  position: absolute;
+  bottom: -30rpx;
+  left: 60rpx;
+  width: 120rpx;
+  height: 120rpx;
+  background: rgba(255, 220, 180, 0.18);
+  border-radius: 50%;
 }
 
 .avatar-big {
-  width: 120rpx;
-  height: 120rpx;
+  width: 140rpx;
+  height: 140rpx;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
-  border: none;
-  padding: 20rpx;
+  background: rgba(255, 255, 255, 0.25);
+  border: 4rpx solid rgba(255, 255, 255, 0.4);
+  padding: 24rpx;
   box-sizing: border-box;
   flex-shrink: 0;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.15);
+  position: relative;
+  z-index: 2;
 }
 
 .ph-info {
   flex: 1;
-  margin-left: 24rpx;
+  margin-left: 28rpx;
+  position: relative;
+  z-index: 2;
 }
 
 .p-name {
-  font-size: 36rpx;
-  font-weight: 700;
-  margin-bottom: 6rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+  margin-bottom: 8rpx;
   display: flex;
   align-items: center;
   gap: 10rpx;
+  letter-spacing: 1rpx;
 }
 
 .role-tag {
   margin-left: 0;
   font-size: 20rpx;
-  padding: 0 10rpx;
+  padding: 4rpx 14rpx;
   line-height: 1.6;
+  font-weight: 600;
 }
 .role-tag-runner {
-  background: rgba(255,255,255,0.2) !important;
+  background: rgba(127, 169, 122, 0.9) !important;
   color: #fff !important;
-  border-color: rgba(255,255,255,0.3) !important;
+  border-color: transparent !important;
 }
 .role-tag-admin {
-  background: rgba(255,255,255,0.2) !important;
+  background: rgba(212, 160, 23, 0.9) !important;
   color: #fff !important;
-  border-color: rgba(255,255,255,0.3) !important;
+  border-color: transparent !important;
 }
 .role-tag-user {
-  background: rgba(255,255,255,0.2) !important;
+  background: rgba(255,255,255,0.25) !important;
   color: #fff !important;
   border-color: rgba(255,255,255,0.3) !important;
 }
@@ -63,17 +91,19 @@
 .p-sub {
   font-size: 24rpx;
   opacity: 0.85;
+  letter-spacing: 0.5rpx;
 }
 
 .stats-card {
   display: flex;
   background: #fff;
-  border-radius: 20rpx;
-  margin: -24rpx 24rpx 20rpx;
-  padding: 28rpx 0;
-  border: 2rpx solid #e5e7eb;
+  border-radius: 28rpx;
+  margin: -40rpx 28rpx 24rpx;
+  padding: 32rpx 0;
+  border: none;
+  box-shadow: 0 8rpx 32rpx rgba(31, 41, 55, 0.08);
   position: relative;
-  z-index: 1;
+  z-index: 5;
 }
 
 .p-stat {
@@ -82,18 +112,18 @@
 }
 
 .p-stat-num {
-  font-size: 44rpx;
+  font-size: 48rpx;
   font-weight: 800;
   color: #1f2937;
-  font-family: "DIN Alternate", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   letter-spacing: -1rpx;
 }
 
 .p-stat-lbl {
   font-size: 22rpx;
   color: #6b7280;
-  margin-top: 4rpx;
+  margin-top: 6rpx;
   display: block;
+  font-weight: 500;
 }
 
 .p-stat-sep {
@@ -104,12 +134,25 @@
 }
 
 .income-card {
-  background: #1f2937;
-  border-radius: 20rpx;
-  margin: 0 24rpx 20rpx;
-  padding: 28rpx;
+  background: linear-gradient(135deg, #1f2937, #111827);
+  border-radius: 24rpx;
+  margin: 0 28rpx 20rpx;
+  padding: 32rpx;
   color: #fff;
-  border: 2rpx solid #374151;
+  border: none;
+  box-shadow: 0 8rpx 32rpx rgba(31, 41, 55, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+.income-card::before {
+  content: '';
+  position: absolute;
+  top: -40rpx;
+  right: -40rpx;
+  width: 160rpx;
+  height: 160rpx;
+  background: rgba(255, 107, 53, 0.15);
+  border-radius: 50%;
 }
 
 .income-head {
@@ -117,6 +160,8 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 16rpx;
+  position: relative;
+  z-index: 1;
 }
 
 .income-title {
@@ -142,8 +187,9 @@
   border-radius: 10rpx;
   font-size: 22rpx;
   color: #9ca3af;
-  background: #374151;
+  background: rgba(255,255,255,0.1);
   margin-left: 8rpx;
+  transition: all 0.12s;
 }
 
 .itab-active {
@@ -153,14 +199,16 @@
 
 .income-main {
   padding-left: 4rpx;
+  position: relative;
+  z-index: 1;
 }
 
 .income-amount {
-  font-size: 60rpx;
+  font-size: 64rpx;
   font-weight: 800;
-  font-family: "DIN Alternate", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
   letter-spacing: -1rpx;
   display: block;
+  color: #fff;
 }
 
 .income-count {
@@ -172,17 +220,18 @@
 
 .price-card {
   background: #fff;
-  border-radius: 20rpx;
-  margin: 0 24rpx 20rpx;
-  padding: 24rpx;
-  border: 2rpx solid #e5e7eb;
+  border-radius: 24rpx;
+  margin: 0 28rpx 20rpx;
+  padding: 28rpx;
+  border: none;
+  box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.04);
 }
 
 .card-title {
   display: flex;
   align-items: center;
   font-size: 28rpx;
-  font-weight: 600;
+  font-weight: 700;
   color: #1f2937;
   margin-bottom: 16rpx;
 }
@@ -204,14 +253,14 @@
 .price {
   font-size: 28rpx;
   font-weight: 700;
-  font-family: "DIN Alternate", sans-serif;
   color: #ff6b35;
 }
 
 .menu-group {
-  margin: 0 24rpx 20rpx;
-  border-radius: 20rpx !important;
+  margin: 0 28rpx 20rpx;
+  border-radius: 24rpx !important;
   overflow: hidden;
+  box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.04);
 }
 
 .menu-danger {
