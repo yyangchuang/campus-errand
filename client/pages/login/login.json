@@ -1,5 +1,8 @@
 {
   "navigationStyle": "custom",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#f5f6f8",
+  "backgroundTextStyle": "light",
   "usingComponents": {
     "van-button": "@vant/weapp/button/index",
     "van-popup": "@vant/weapp/popup/index",

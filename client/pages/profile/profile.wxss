@@ -1,62 +1,73 @@
-.page {
+/* ==========================================================================
+   个人中心页 Profile
+   ========================================================================== */
+
+.profile-page {
   padding-top: 0;
   padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
 }
 
+/* ---------- 头部 Hero ---------- */
+
 .profile-head {
-  padding: 80rpx 32rpx 80rpx;
-  background: linear-gradient(160deg, #ff8a5c 0%, #ff6b35 50%, #e55a2b 100%);
+  padding: 64rpx 32rpx 72rpx;
+  background: linear-gradient(160deg, #6366f1 0%, #4f46e5 50%, #4338ca 100%);
   color: #fff;
   position: relative;
-  border-radius: 0 0 48rpx 48rpx;
+  border-radius: 0 0 40rpx 40rpx;
   display: flex;
   align-items: center;
   overflow: hidden;
 }
-.profile-head::before {
-  content: '';
-  position: absolute;
-  top: -60rpx;
-  right: -40rpx;
-  width: 240rpx;
-  height: 240rpx;
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 50%;
-}
+.profile-head::before,
 .profile-head::after {
   content: '';
   position: absolute;
-  bottom: -30rpx;
-  left: 60rpx;
-  width: 120rpx;
-  height: 120rpx;
-  background: rgba(255, 220, 180, 0.18);
   border-radius: 50%;
+  pointer-events: none;
 }
-
-.avatar-big {
+.profile-head::before {
+  width: 240rpx;
+  height: 240rpx;
+  top: -60rpx;
+  right: -40rpx;
+  background: rgba(255, 255, 255, 0.12);
+}
+.profile-head::after {
   width: 140rpx;
   height: 140rpx;
+  bottom: -30rpx;
+  left: 60rpx;
+  background: rgba(255, 220, 180, 0.18);
+}
+
+.avatar-ring {
+  width: 120rpx;
+  height: 120rpx;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.25);
-  border: 4rpx solid rgba(255, 255, 255, 0.4);
-  padding: 24rpx;
+  border: 4rpx solid rgba(255, 255, 255, 0.5);
+  padding: 16rpx;
   box-sizing: border-box;
   flex-shrink: 0;
   box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.15);
   position: relative;
   z-index: 2;
 }
+.avatar-ring image {
+  width: 100%;
+  height: 100%;
+}
 
 .ph-info {
   flex: 1;
-  margin-left: 28rpx;
+  margin-left: 24rpx;
   position: relative;
   z-index: 2;
 }
 
 .p-name {
-  font-size: 38rpx;
+  font-size: 36rpx;
   font-weight: 800;
   margin-bottom: 8rpx;
   display: flex;
@@ -67,40 +78,41 @@
 
 .role-tag {
   margin-left: 0;
-  font-size: 26rpx;
-  padding: 4rpx 14rpx;
+  font-size: 22rpx;
+  padding: 4rpx 12rpx;
   line-height: 1.6;
   font-weight: 600;
 }
-.role-tag-runner {
+.role-tag.runner {
   background: rgba(127, 169, 122, 0.9) !important;
   color: #fff !important;
   border-color: transparent !important;
 }
-.role-tag-admin {
+.role-tag.admin {
   background: rgba(212, 160, 23, 0.9) !important;
   color: #fff !important;
   border-color: transparent !important;
 }
-.role-tag-user {
+.role-tag.user {
   background: rgba(255,255,255,0.25) !important;
   color: #fff !important;
   border-color: rgba(255,255,255,0.3) !important;
 }
 
 .p-sub {
-  font-size: 26rpx;
+  font-size: 24rpx;
   opacity: 0.85;
   letter-spacing: 0.5rpx;
 }
 
+/* ---------- 统计卡片 ---------- */
+
 .stats-card {
   display: flex;
   background: #fff;
-  border-radius: 28rpx;
-  margin: -40rpx 28rpx 24rpx;
-  padding: 32rpx 0;
-  border: none;
+  border-radius: 24rpx;
+  margin: -36rpx 28rpx 20rpx;
+  padding: 28rpx 0;
   box-shadow: 0 8rpx 32rpx rgba(31, 41, 55, 0.08);
   position: relative;
   z-index: 5;
@@ -112,34 +124,36 @@
 }
 
 .p-stat-num {
-  font-size: 48rpx;
+  font-size: 44rpx;
   font-weight: 800;
   color: #1f2937;
   letter-spacing: -1rpx;
+  display: block;
 }
 
 .p-stat-lbl {
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: #6b7280;
-  margin-top: 6rpx;
-  display: block;
+  margin-top: 4rpx;
   font-weight: 500;
+  display: block;
 }
 
 .p-stat-sep {
   width: 2rpx;
-  height: 56rpx;
+  height: 48rpx;
   background: #e5e7eb;
   align-self: center;
 }
 
+/* ---------- 收入卡片 ---------- */
+
 .income-card {
   background: linear-gradient(135deg, #1f2937, #111827);
-  border-radius: 24rpx;
-  margin: 0 28rpx 20rpx;
-  padding: 32rpx;
+  border-radius: 20rpx;
+  margin: 0 28rpx 16rpx;
+  padding: 28rpx;
   color: #fff;
-  border: none;
   box-shadow: 0 8rpx 32rpx rgba(31, 41, 55, 0.12);
   position: relative;
   overflow: hidden;
@@ -151,7 +165,7 @@
   right: -40rpx;
   width: 160rpx;
   height: 160rpx;
-  background: rgba(255, 107, 53, 0.15);
+  background: rgba(99, 102, 241, 0.15);
   border-radius: 50%;
 }
 
@@ -159,7 +173,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16rpx;
+  margin-bottom: 12rpx;
   position: relative;
   z-index: 1;
 }
@@ -167,44 +181,36 @@
 .income-title {
   display: flex;
   align-items: center;
-  font-size: 28rpx;
+  gap: 8rpx;
+  font-size: 26rpx;
   font-weight: 600;
-}
-
-.income-ic {
-  width: 36rpx;
-  height: 36rpx;
-  margin-right: 10rpx;
-  flex-shrink: 0;
 }
 
 .income-tabs {
   display: flex;
+  gap: 6rpx;
 }
 
 .itab {
-  padding: 6rpx 16rpx;
-  border-radius: 10rpx;
-  font-size: 26rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
   color: #9ca3af;
   background: rgba(255,255,255,0.1);
-  margin-left: 8rpx;
   transition: all 0.12s;
 }
-
-.itab-active {
-  background: #ff6b35;
+.itab.active {
+  background: #6366f1;
   color: #fff;
 }
 
 .income-main {
-  padding-left: 4rpx;
   position: relative;
   z-index: 1;
 }
 
 .income-amount {
-  font-size: 64rpx;
+  font-size: 56rpx;
   font-weight: 800;
   letter-spacing: -1rpx;
   display: block;
@@ -212,53 +218,42 @@
 }
 
 .income-count {
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: #9ca3af;
   margin-top: 4rpx;
   display: block;
 }
 
+/* ---------- 价格表 ---------- */
+
 .price-card {
   background: #fff;
-  border-radius: 24rpx;
-  margin: 0 28rpx 20rpx;
-  padding: 28rpx;
-  border: none;
+  border-radius: 20rpx;
+  margin: 0 28rpx 16rpx;
+  padding: 24rpx;
   box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.04);
-}
-
-.card-title {
-  display: flex;
-  align-items: center;
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #1f2937;
-  margin-bottom: 16rpx;
 }
 
 .price-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14rpx 0;
-  font-size: 26rpx;
+  padding: 12rpx 0;
+  font-size: 24rpx;
   color: #374151;
   border-bottom: 2rpx solid #f3f4f6;
 }
+.price-row:last-child { border-bottom: none; }
 
-.price-row:last-child {
-  border-bottom: none;
+.price-row .price {
+  font-size: 26rpx;
 }
 
-.price {
-  font-size: 28rpx;
-  font-weight: 700;
-  color: #ff6b35;
-}
+/* ---------- 菜单列表 ---------- */
 
 .menu-group {
-  margin: 0 28rpx 20rpx;
-  border-radius: 24rpx !important;
+  margin: 0 28rpx 16rpx;
+  border-radius: 20rpx !important;
   overflow: hidden;
   box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.04);
 }
@@ -269,7 +264,7 @@
 
 .ver {
   text-align: center;
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: #9ca3af;
-  padding: 40rpx 0 20rpx;
+  padding: 32rpx 0 20rpx;
 }

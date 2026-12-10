@@ -17,6 +17,7 @@ function detectRole(phone) {
 Page({
   data: {
     icons: ICONS,
+    statusBarHeight: 20,
     showPhonePanel: false,
     showDevPanel: false,
     showDevEntry: false,
@@ -31,6 +32,8 @@ Page({
 
   onLoad() {
     try {
+      const winInfo = wx.getWindowInfo();
+      this.setData({ statusBarHeight: winInfo.statusBarHeight || 20 });
       const account = wx.getAccountInfoSync();
       this.setData({ showDevEntry: account.miniProgram.envVersion !== 'release' });
     } catch (e) {}

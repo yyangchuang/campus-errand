@@ -1,11 +1,14 @@
-<view class="legal-page">
-  <view class="doc-title">{{title}}</view>
-  <view class="doc-update">更新日期：2026 年 10 月 1 日</view>
+<view class="legal-page page--no-tabbar">
+  <view class="legal-header">
+    <view class="legal-title">{{title}}</view>
+    <view class="legal-update">更新日期：2026 年 10 月 1 日</view>
+  </view>
+  <view class="legal-divider"></view>
 
   <block wx:for="{{sections}}" wx:key="title">
     <view class="sec-title">{{item.title}}</view>
     <view class="sec-body">{{item.body}}</view>
   </block>
 
-  <view class="doc-footer">— 校园跑腿团队</view>
+  <view class="legal-footer">— 校园跑腿团队</view>
 </view>

@@ -1,4 +1,11 @@
-.page { padding-top: 0; padding-bottom: calc(140rpx + env(safe-area-inset-bottom)); }
+/* ==========================================================================
+   我的订单页 My Orders
+   ========================================================================== */
+
+.myorders-page {
+  padding-top: 0;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
 
 .page-header {
   padding: 56rpx 32rpx 20rpx;
@@ -9,74 +16,13 @@
 .page-title { font-size: 44rpx; font-weight: 800; color: #1f2937; letter-spacing: 1rpx; }
 .page-sub { font-size: 26rpx; color: #9ca3af; }
 
-.order-card {
-  background: #fff;
-  border-radius: 24rpx;
-  margin: 16rpx 28rpx;
-  padding: 28rpx;
-  border: none;
-  box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.05);
-  transition: transform 0.12s;
-}
-.order-card:active { transform: scale(0.99); }
-
-.oc-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12rpx;
-}
-.oc-tags { display: flex; gap: 8rpx; flex-wrap: wrap; align-items: center; }
-.oc-time { font-size: 26rpx; color: #9ca3af; }
-.oc-reward {
-  font-size: 44rpx;
-  color: #ff6b35;
-  font-weight: 800;
-  letter-spacing: -1rpx;
-}
-
-.oc-route {
-  background: #fafbfc;
-  border-radius: 16rpx;
-  padding: 18rpx 20rpx;
-  font-size: 26rpx;
-  border: none;
-  margin: 8rpx 0;
-}
-.route-r1 { margin-bottom: 4rpx; }
-.dotg { color: #7FA97A; font-size: 28rpx; margin-right: 10rpx; }
-.doto { color: #ff6b35; font-size: 28rpx; margin-right: 10rpx; }
-
-.oc-meta {
-  font-size: 26rpx;
-  color: #6b7280;
-  margin-top: 16rpx;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12rpx;
-  padding-top: 16rpx;
-  border-top: 2rpx solid #f3f4f6;
-}
-.urgent-tag { margin-left: auto; }
-
-.oc-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 16rpx;
-  padding-top: 16rpx;
-  border-top: 2rpx solid #f3f4f6;
-}
-.oc-detail { font-size: 26rpx; color: #9ca3af; }
-
 .assign-tag {
   --van-tag-warning-color: #D4A017;
   --van-tag-warning-background: #fef3c7;
   --van-tag-warning-border-color: #fde68a;
 }
 
-.van-tabs {
+.myorders-tabs {
   background: #fff;
   box-shadow: 0 2rpx 12rpx rgba(31, 41, 55, 0.04);
 }

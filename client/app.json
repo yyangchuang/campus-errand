@@ -10,15 +10,15 @@
   ],
   "window": {
     "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#ff5a1f",
+    "navigationBarBackgroundColor": "#ffffff",
     "navigationBarTitleText": "校园跑腿",
-    "navigationBarTextStyle": "white",
-    "backgroundColor": "#F6F7F9"
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f6f8"
   },
   "tabBar": {
     "custom": true,
     "color": "#9ca3af",
-    "selectedColor": "#ff5a1f",
+    "selectedColor": "#4f46e5",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [

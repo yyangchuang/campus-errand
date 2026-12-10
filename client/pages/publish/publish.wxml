@@ -1,46 +1,49 @@
-<view class="page">
+<view class="publish-page">
+  <!-- 顶部 Hero -->
   <view class="publish-hero">
-    <view class="ph-inner">
-      <text class="ph-label">校园跑腿</text>
-      <text class="ph-title">快递取送</text>
-      <text class="ph-sub">选驿站 · 加快递 · 填地址 · 发单走人</text>
+    <view class="deco-3"></view>
+    <view class="publish-hero-inner">
+      <text class="hero-label">校园跑腿</text>
+      <text class="hero-title">快递取送</text>
+      <text class="hero-sub">选驿站 · 加快递 · 填地址 · 发单走人</text>
     </view>
-    <view class="ph-deco ph-deco-1"></view>
-    <view class="ph-deco ph-deco-2"></view>
-    <view class="ph-deco ph-deco-3"></view>
   </view>
 
+  <!-- 通知条 -->
   <view class="notice-bar">
-    <text class="nb-text">温馨提示：易碎品/生鲜请选「急件」，不同地址建议分开发布</text>
+    <text class="notice-icon">💡</text>
+    <text class="notice-text">易碎品/生鲜请选「急件」，不同地址建议分开发布</text>
   </view>
 
+  <!-- 驿站选择 -->
   <view class="card">
     <view class="card-title">
-      <image class="ci" src="{{icons.map_pin_orange}}" mode="aspectFit" />
+      <image class="icon" src="{{icons.map_pin_orange}}" mode="aspectFit" />
       <text>快递驿站</text>
     </view>
     <picker mode="selector" range="{{stations}}" range-key="name" value="{{stationIdx}}" bindchange="onStationChange">
-      <view class="row-picker">
+      <view class="picker-row">
         <text>{{stations[stationIdx].name}}</text>
-        <image class="arr" src="{{icons.chevron_gray}}" mode="aspectFit" />
+        <image class="i-sm" src="{{icons.chevron_gray}}" mode="aspectFit" />
       </view>
     </picker>
     <view class="addr-hint">
-      <image class="hint-ic" src="{{icons.map_pin_gray}}" mode="aspectFit" />
+      <image class="i-xs" src="{{icons.map_pin_gray}}" mode="aspectFit" />
       <text>{{stations[stationIdx].addr}}</text>
     </view>
   </view>
 
+  <!-- 快递列表 -->
   <view class="card">
     <view class="card-title">
-      <image class="ci" src="{{icons.package_orange}}" mode="aspectFit" />
+      <image class="icon" src="{{icons.package_orange}}" mode="aspectFit" />
       <text>要取的快递（{{packages.length}}）</text>
     </view>
 
     <view wx:for="{{packages}}" wx:key="index" class="exp-card">
       <image class="exp-del" src="{{icons.x_gray}}" mode="aspectFit" catchtap="removePackage" data-idx="{{index}}" />
       <view class="exp-head">
-        <van-tag plain round custom-class="pkg-type-tag pkg-type-{{item.ptype}}">{{item.ptype === 'small' ? '小包裹' : item.ptype === 'mid' ? '中包裹' : item.ptype === 'big' ? '大包裹' : '急件'}} ¥{{item.price}}</van-tag>
+        <view class="tag tag-primary">{{item.ptype === 'small' ? '小包裹' : item.ptype === 'mid' ? '中包裹' : item.ptype === 'big' ? '大包裹' : '急件'}} ¥{{item.price}}</view>
         <text wx:if="{{item.name}}" class="exp-name">{{item.name}}</text>
       </view>
       <view class="exp-info">
@@ -49,113 +52,113 @@
         <text class="hl">尾号 {{item.tail}}</text>
       </view>
       <view class="exp-foot">
-        <van-tag plain round type="default">{{item.express}}</van-tag>
-        <text class="exp-tail">尾号 {{item.tail}}</text>
+        <view class="tag tag-gray">{{item.express}}</view>
+        <text class="exp-name">尾号 {{item.tail}}</text>
       </view>
     </view>
 
     <view class="add-btn" bindtap="showAddSheet">
-      <image class="add-plus" src="{{icons.plus_box_orange}}" mode="aspectFit" />
+      <image class="plus-icon" src="{{icons.plus_box_orange}}" mode="aspectFit" />
       <text>添加快递</text>
     </view>
   </view>
 
+  <!-- 送达信息 -->
   <view class="card">
     <view class="card-title">
-      <image class="ci" src="{{icons.home_orange}}" mode="aspectFit" />
+      <image class="icon" src="{{icons.home_orange}}" mode="aspectFit" />
       <text>送达信息</text>
     </view>
-    <view class="row-input">
-      <text class="lb">送达地址</text>
-      <input class="vl" placeholder="如：3号宿舍楼 512室" placeholder-class="ph" value="{{address}}" bindinput="onAddressInput" />
+    <view class="input-row">
+      <text class="label">送达地址</text>
+      <input class="value" placeholder="如：3号宿舍楼 512室" placeholder-style="color:#d1d5db" value="{{address}}" bindinput="onAddressInput" />
     </view>
 
-    <view class="row-input" bindtap="showEtaSheet">
-      <text class="lb">希望送达</text>
-      <view class="vl">
+    <view class="input-row" bindtap="showEtaSheet">
+      <text class="label">希望送达</text>
+      <view class="value">
         <text>{{etaDisplay}}</text>
-        <image class="arr" src="{{icons.chevron_gray}}" mode="aspectFit" />
+        <image class="i-sm" src="{{icons.chevron_gray}}" mode="aspectFit" />
       </view>
     </view>
 
-    <view class="row-input">
-      <text class="lb">备注（可选）</text>
+    <view class="input-row">
+      <text class="label">备注（可选）</text>
     </view>
-    <textarea class="ta" placeholder="如：到了打电话，大件帮忙抬一下" placeholder-class="ph" value="{{note}}" bindinput="onNoteInput"></textarea>
+    <textarea class="textarea-field" placeholder="如：到了打电话，大件帮忙抬一下" placeholder-style="color:#d1d5db" value="{{note}}" bindinput="onNoteInput"></textarea>
   </view>
 
-  <view wx:if="{{packages.length > 0}}" class="card price-card">
+  <!-- 价格卡片 -->
+  <view wx:if="{{packages.length > 0}}" class="price-summary">
     <view class="price-head">
-      <text class="ph-lbl">自动算出的跑腿费</text>
-      <text class="total-label">¥{{totalPrice}}</text>
+      <text>自动算出的跑腿费</text>
+      <text class="price-total">¥{{totalPrice}}</text>
     </view>
     <view class="price-hint">
       <text>共 {{pkgCount}} 个快递 · 小¥3 / 中¥5 / 大¥10 / 急¥15+</text>
     </view>
   </view>
 
-  <view style="height:180rpx"></view>
-
-  <view class="sticky-action">
-    <view class="sticky-info">
-      <text>¥{{totalPrice}}</text>
-      <text class="sticky-sub">{{pkgCount}} 个快递</text>
+  <!-- Sticky 底部操作栏 -->
+  <view class="publish-sticky sticky-with-tabbar">
+    <view class="sticky-info-col">
+      <text class="amount">¥{{totalPrice}}</text>
+      <text class="sub">{{pkgCount}} 个快递</text>
     </view>
-    <van-button type="primary" round block class="sticky-btn" bindtap="submitOrder">立即发布</van-button>
+    <van-button type="primary" round block class="flex-1" bindtap="submitOrder">立即发布</van-button>
   </view>
 </view>
 
+<!-- 添加快递弹层 -->
 <van-popup show="{{showSheet}}" position="bottom" round closeable bind:close="closeSheet">
   <block wx:if="{{sheetStep === 1}}">
-    <view class="sheet-title">
-      <text>手动填写快递信息</text>
-    </view>
+    <view class="sheet-title">手动填写快递信息</view>
     <scroll-view class="sheet-scroll" scroll-y>
       <view class="sheet-switch" bindtap="chooseScan">
-        <image class="sw-ic" src="{{icons.camera_orange}}" mode="aspectFit" />
+        <image class="i-md" src="{{icons.camera_orange}}" mode="aspectFit" />
         <text>扫码识别面单</text>
-        <image class="arr" src="{{icons.chevron_orange}}" mode="aspectFit" />
+        <image class="i-sm" src="{{icons.chevron_orange}}" mode="aspectFit" />
       </view>
       <view class="quick-express">
-        <text wx:for="{{expressList}}" wx:key="index" class="qe {{index === tempExpressIdx ? 'active' : ''}}" data-idx="{{index}}" bindtap="onQuickExpress">{{item}}</text>
+        <view wx:for="{{expressList}}" wx:key="index" class="qe-chip {{index === tempExpressIdx ? 'active' : ''}}" data-idx="{{index}}" bindtap="onQuickExpress">{{item}}</view>
       </view>
-      <view class="input-sim">
-        <text class="lb">取件码 <text class="req">*</text></text>
-        <input class="tf" placeholder="如：SF-3382 或 7-2-8862" placeholder-class="ph" value="{{tempCode}}" bindinput="onTempCode" />
+      <view class="field-box">
+        <text class="field-label">取件码 <text class="req">*</text></text>
+        <input class="field-input" placeholder="如：SF-3382 或 7-2-8862" placeholder-style="color:#d1d5db" value="{{tempCode}}" bindinput="onTempCode" />
       </view>
-      <view class="input-sim">
-        <text class="lb">手机尾号 <text class="req">*</text></text>
-        <input class="tf" placeholder="如：8888" placeholder-class="ph" value="{{tempTail}}" bindinput="onTempTail" maxlength="4" />
-        <text wx:if="{{defaultTail}}" class="def">（默认用你手机尾号）</text>
+      <view class="field-box">
+        <text class="field-label">手机尾号 <text class="req">*</text></text>
+        <input class="field-input" placeholder="如：8888" placeholder-style="color:#d1d5db" value="{{tempTail}}" maxlength="4" bindinput="onTempTail" />
+        <text wx:if="{{defaultTail}}" class="field-hint">默认 {{defaultTail}}</text>
       </view>
-      <view class="input-sim">
-        <text class="lb">备注名（可选）</text>
-        <input class="tf" placeholder="如：运动鞋鞋盒、衣服" placeholder-class="ph" value="{{tempName}}" bindinput="onTempName" />
+      <view class="field-box">
+        <text class="field-label">备注名（可选）</text>
+        <input class="field-input" placeholder="如：运动鞋鞋盒、衣服" placeholder-style="color:#d1d5db" value="{{tempName}}" bindinput="onTempName" />
       </view>
       <view class="ptype-label">选包裹类型（用于定价）</view>
-      <view class="ptype-pick-inline">
-        <view wx:for="{{ptypeOptions}}" wx:key="key" class="ptype-chip {{tempPtype === item.key ? 'active' : ''}} chip-{{item.key}}" data-ptype="{{item.key}}" bindtap="pickPtype">
-          <image class="chip-icon" src="{{icons[item.iconKey]}}" mode="aspectFit" />
+      <view class="ptype-row">
+        <view wx:for="{{ptypeOptions}}" wx:key="key" class="ptype-chip {{tempPtype === item.key ? 'active' : ''}} {{item.key}}" data-ptype="{{item.key}}" bindtap="pickPtype">
+          <image class="i-sm" src="{{icons[item.iconKey]}}" mode="aspectFit" />
           <text class="chip-name">{{item.label}}</text>
           <text class="chip-price">¥{{pricing[item.key] || 3}}</text>
         </view>
       </view>
     </scroll-view>
-    <button class="btn-primary confirm-btn" bindtap="confirmAddPackage">确认添加</button>
+    <view class="confirm-btn-wrap">
+      <button class="btn-primary" bindtap="confirmAddPackage">确认添加</button>
+    </view>
   </block>
 
   <block wx:if="{{sheetStep === 2}}">
-    <view class="sheet-title">
-      <text>识别成功！确认一下</text>
-    </view>
+    <view class="sheet-title">识别成功！确认一下</view>
     <scroll-view class="sheet-scroll" scroll-y>
       <view class="sheet-switch" bindtap="switchToManual">
         <text>手动修改</text>
-        <image class="arr" src="{{icons.chevron_orange}}" mode="aspectFit" />
+        <image class="i-sm" src="{{icons.chevron_orange}}" mode="aspectFit" />
       </view>
       <view class="scan-result">
         <view class="scan-title">
-          <image class="sr-ic" src="{{icons.check_green}}" mode="aspectFit" />
+          <image class="i-md" src="{{icons.check_green}}" mode="aspectFit" />
           <text>面单已自动识别</text>
         </view>
         <view class="scan-row"><text class="sk">快递公司</text><text class="sv">{{expressList[tempExpressIdx]}}</text></view>
@@ -164,38 +167,39 @@
         <view wx:if="{{tempName}}" class="scan-row"><text class="sk">包裹名称</text><text class="sv">{{tempName}}</text></view>
       </view>
       <view class="ptype-label">确认包裹类型（用于定价）</view>
-      <view class="ptype-pick-inline">
-        <view wx:for="{{ptypeOptions}}" wx:key="key" class="ptype-chip {{tempPtype === item.key ? 'active' : ''}} chip-{{item.key}}" data-ptype="{{item.key}}" bindtap="pickPtype">
-          <image class="chip-icon" src="{{icons[item.iconKey]}}" mode="aspectFit" />
+      <view class="ptype-row">
+        <view wx:for="{{ptypeOptions}}" wx:key="key" class="ptype-chip {{tempPtype === item.key ? 'active' : ''}} {{item.key}}" data-ptype="{{item.key}}" bindtap="pickPtype">
+          <image class="i-sm" src="{{icons[item.iconKey]}}" mode="aspectFit" />
           <text class="chip-name">{{item.label}}</text>
           <text class="chip-price">¥{{pricing[item.key] || 3}}</text>
         </view>
       </view>
     </scroll-view>
-    <button class="btn-primary confirm-btn" bindtap="confirmAddPackage">确认添加</button>
+    <view class="confirm-btn-wrap">
+      <button class="btn-primary" bindtap="confirmAddPackage">确认添加</button>
+    </view>
   </block>
 </van-popup>
 
+<!-- ETA 选择弹层 -->
 <van-popup show="{{showEtaSheet}}" position="bottom" round closeable bind:close="closeEtaSheet">
-  <view class="eta-sheet-title">
-    <text>希望送达</text>
-  </view>
-  <scroll-view class="eta-sheet-scroll" scroll-y>
+  <view class="eta-title">希望送达</view>
+  <scroll-view class="eta-scroll" scroll-y>
 
     <view class="eta-section">
       <view class="eta-section-title">
-        <view class="section-dot quick-dot"></view>
+        <view class="eta-dot hot"></view>
         <text>立即送达</text>
       </view>
       <view class="eta-quick-card {{etaQuick.value === etaChosenVal ? 'active' : ''}}"
             data-value="{{etaQuick.value}}"
             bindtap="pickEta">
-        <view class="quick-left">
-          <view class="quick-label">
-            <image class="ql-ic" src="{{icons.bike_orange}}" mode="aspectFit" />
+        <view class="flex-col flex-1">
+          <view class="ql">
+            <image class="i-sm" src="{{icons.bike_orange}}" mode="aspectFit" />
             <text>最快送达</text>
           </view>
-          <view class="quick-sub"><text>{{etaQuick.sub}}</text></view>
+          <view class="qs">{{etaQuick.sub}}</view>
         </view>
         <image wx:if="{{etaQuick.value === etaChosenVal}}" class="check-mark" src="{{icons.check_orange}}" mode="aspectFit" />
       </view>
@@ -203,7 +207,7 @@
 
     <view class="eta-section" wx:for="{{etaGroups}}" wx:key="label" wx:for-item="group">
       <view class="eta-section-title">
-        <view class="section-dot"></view>
+        <view class="eta-dot"></view>
         <text>预约 · {{group.label}}</text>
       </view>
       <view class="eta-slot-grid">

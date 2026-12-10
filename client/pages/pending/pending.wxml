@@ -1,4 +1,4 @@
-<view class="page">
+<view class="pending-page page">
   <block wx:if="{{!loggedIn}}">
     <van-empty description="登录后查看待抢订单">
       <van-button round type="primary" bindtap="goLogin">立即登录</van-button>
@@ -6,41 +6,43 @@
   </block>
 
   <block wx:else>
+    <!-- 派单给我 -->
     <block wx:if="{{assignList.length > 0}}">
       <view class="section-label">
-        <image class="sl-ic" src="{{icons.bell_orange}}" mode="aspectFit" />
+        <image class="i-sm" src="{{icons.bell_orange}}" mode="aspectFit" />
         <text>派单给我（{{assignList.length}}）</text>
       </view>
       <view wx:for="{{assignList}}" wx:key="id" class="order-card assign-card" bindtap="goDetail" data-id="{{item.id}}">
-        <van-tag plain type="warning" round custom-class="assign-badge">管理员派单</van-tag>
+        <view class="assign-badge">管理员派单</view>
         <view class="oc-head">
           <text class="oc-time">{{item.timeLabel}}</text>
           <text class="oc-reward">¥{{item.total}}</text>
         </view>
         <view class="oc-route">
-          <view class="route-r1">
-            <text class="doto">●</text>
+          <view class="route-row">
+            <text class="route-dot-orange">●</text>
             <text>{{item.stationName}}</text>
           </view>
-          <view class="route-r2">
-            <text class="dotg">●</text>
+          <view class="route-row">
+            <text class="route-dot-green">●</text>
             <text>{{item.address}}</text>
           </view>
         </view>
         <view class="oc-meta">
           <text>共{{item.pkgCount}}件 · 取件码 {{item.firstCode}}+</text>
-          <van-tag wx:if="{{item.urgent}}" type="primary" round custom-class="meta-tag">急件</van-tag>
+          <view wx:if="{{item.urgent}}" class="tag tag-warning">急件</view>
         </view>
         <view class="assign-actions">
-          <van-button plain round block custom-class="btn-half" catchtap="rejectAssign" data-id="{{item.id}}">拒绝</van-button>
-          <van-button round block custom-class="btn-half btn-accept" catchtap="acceptAssign" data-id="{{item.id}}">接受</van-button>
+          <van-button plain round block catchtap="rejectAssign" data-id="{{item.id}}">拒绝</van-button>
+          <van-button round block class="btn-accept" catchtap="acceptAssign" data-id="{{item.id}}">接受</van-button>
         </view>
       </view>
     </block>
 
+    <!-- 可抢单 -->
     <block wx:if="{{grabList.length > 0}}">
       <view class="section-label">
-        <image class="sl-ic" src="{{icons.flame_orange}}" mode="aspectFit" />
+        <image class="i-sm" src="{{icons.flame_orange}}" mode="aspectFit" />
         <text>可抢单（{{grabList.length}}）</text>
       </view>
       <view wx:for="{{grabList}}" wx:key="id" class="order-card" bindtap="goDetail" data-id="{{item.id}}">
@@ -49,23 +51,24 @@
           <text class="oc-reward">¥{{item.total}}</text>
         </view>
         <view class="oc-route">
-          <view class="route-r1">
-            <text class="doto">●</text>
+          <view class="route-row">
+            <text class="route-dot-orange">●</text>
             <text>{{item.stationName}}</text>
           </view>
-          <view class="route-r2">
-            <text class="dotg">●</text>
+          <view class="route-row">
+            <text class="route-dot-green">●</text>
             <text>{{item.address}}</text>
           </view>
         </view>
         <view class="oc-meta">
           <text>共{{item.pkgCount}}件</text>
-          <van-tag wx:if="{{item.urgent}}" type="primary" round custom-class="meta-tag">急件</van-tag>
+          <view wx:if="{{item.urgent}}" class="tag tag-warning">急件</view>
         </view>
-        <van-button type="primary" round block custom-class="btn-grab" catchtap="grabOrder" data-id="{{item.id}}">立即抢单</van-button>
+        <van-button type="primary" round block class="btn-grab" catchtap="grabOrder" data-id="{{item.id}}">立即抢单</van-button>
       </view>
     </block>
 
+    <!-- 空状态 -->
     <block wx:if="{{assignList.length === 0 && grabList.length === 0}}">
       <van-empty description="暂无新订单，稍后再来看看吧" />
     </block>

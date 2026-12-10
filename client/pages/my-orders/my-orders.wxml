@@ -1,4 +1,4 @@
-<view class="page">
+<view class="myorders-page page">
   <block wx:if="{{!loggedIn}}">
     <van-empty description="登录后查看我的订单">
       <van-button round type="primary" bindtap="goLogin">立即登录</van-button>
@@ -11,7 +11,7 @@
       <text class="page-sub">共 {{orderList.length}} 单</text>
     </view>
 
-    <van-tabs active="{{filterActive}}" bind:change="onTabChange" sticky swipeable>
+    <van-tabs active="{{filterActive}}" bind:change="onTabChange" sticky swipeable custom-class="myorders-tabs">
       <van-tab wx:for="{{filterTabs}}" wx:key="key" title="{{item.label}}" name="{{item.key}}" />
     </van-tabs>
 
@@ -29,20 +29,18 @@
           <text class="oc-time">{{item.timeLabel}}</text>
         </view>
         <view class="oc-route">
-          <view class="route-r1">
-            <text class="doto">●</text>
+          <view class="route-row">
+            <text class="route-dot-orange">●</text>
             <text>{{item.stationName}}</text>
           </view>
-          <view class="route-r2">
-            <text class="dotg">●</text>
+          <view class="route-row">
+            <text class="route-dot-green">●</text>
             <text>{{item.address}}</text>
           </view>
         </view>
         <view class="oc-meta">
-          <text>
-            <van-tag plain round custom-class="pkg-count">{{item.packages.length}}件</van-tag>
-          </text>
-          <van-tag wx:if="{{item.urgent}}" type="primary" round custom-class="urgent-tag">急件</van-tag>
+          <view class="tag tag-gray">{{item.packages.length}}件</view>
+          <view wx:if="{{item.urgent}}" class="tag tag-warning">急件</view>
         </view>
         <view class="oc-foot">
           <text class="oc-reward">¥{{item.total}}</text>

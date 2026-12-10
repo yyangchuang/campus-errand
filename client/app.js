@@ -55,7 +55,7 @@ App({
         content: '登录后才能使用该功能',
         confirmText: '立即登录',
         cancelText: '稍后再说',
-        confirmColor: '#ff6b35',
+        confirmColor: '#4f46e5',
         success: (res) => {
           if (res.confirm) {
             wx.navigateTo({ url: '/pages/login/login' });

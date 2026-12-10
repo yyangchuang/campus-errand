@@ -1,40 +1,45 @@
-<view wx:if="{{order}}" class="page">
+<view wx:if="{{order}}" class="detail-page page">
+  <!-- ETA 卡片 -->
   <view wx:if="{{showEta}}" class="eta-card {{isUrgent ? 'eta-urgent' : ''}}">
-    <view class="eta-row">
-      <image class="eta-icon" src="{{icons.bike_orange}}" mode="aspectFit" />
-      <view class="eta-body">
-        <view class="eta-title">
-          <text>{{isDelivered ? '实际送达' : (isUrgent ? '急件优先配送' : '预计送达')}}</text>
-        </view>
-        <view class="eta-time-line">
-          <text class="eta-time-big">{{etaText}}</text>
-        </view>
+    <view class="eta-icon-wrap">
+      <image class="i-lg" src="{{icons.bike_orange}}" mode="aspectFit" />
+    </view>
+    <view class="eta-body">
+      <view class="eta-title">
+        <text>{{isDelivered ? '实际送达' : (isUrgent ? '急件优先配送' : '预计送达')}}</text>
+      </view>
+      <view class="eta-time-big">
+        <text>{{etaText}}</text>
       </view>
     </view>
   </view>
 
-  <view class="detail-status {{isCancelled ? 'detail-status-cancel' : ''}}">
-    <view class="dt-head">
-      <view class="dt-tags">
-        <van-tag plain round custom-class="dt-tag">{{order.statusLabel}}</van-tag>
-        <van-tag wx:if="{{order.takeMode === 'assign'}}" plain round custom-class="dt-tag">派单</van-tag>
+  <!-- 头部状态 -->
+  <view class="detail-header {{isCancelled ? 'cancel' : ''}}">
+    <view class="dh-head">
+      <view class="dh-tags">
+        <van-tag plain round custom-class="dh-tag">{{order.statusLabel}}</van-tag>
+        <van-tag wx:if="{{order.takeMode === 'assign'}}" plain round custom-class="dh-tag">派单</van-tag>
       </view>
-      <text class="dt-price">¥{{order.total}}</text>
+      <text class="dh-price">¥{{order.total}}</text>
     </view>
-    <view class="dt-title"><text>{{order.stationName}} → {{order.address}}</text></view>
-    <view class="dt-id"><text>订单号 {{order.id}} · 共 {{order.packages.length}} 个快递</text></view>
+    <view class="dh-title"><text>{{order.stationName}} → {{order.address}}</text></view>
+    <view class="dh-id"><text>订单号 {{order.id}} · 共 {{order.packages.length}} 个快递</text></view>
   </view>
 
+  <!-- 快递清单 -->
   <view class="card">
     <view class="card-title">
-      <image class="ci" src="{{icons.package_orange}}" mode="aspectFit" />
+      <image class="icon" src="{{icons.package_orange}}" mode="aspectFit" />
       <text>要取的快递（{{order.packages.length}}个）</text>
     </view>
     <view wx:for="{{order.packages}}" wx:key="index" class="pkg-row">
       <view class="pkg-left">
-        <van-tag plain round custom-class="pkg-type-tag pkg-type-{{item.ptype}}">{{item.ptype === 'small' ? '小' : item.ptype === 'mid' ? '中' : item.ptype === 'big' ? '大' : '急'}}</van-tag>
-        <van-tag plain round type="default" custom-class="pkg-express-tag">{{item.express}}</van-tag>
-        <text class="pkg-name">{{item.name}}</text>
+        <view class="tag {{item.ptype === 'big' ? 'tag-danger' : item.ptype === 'urgent' ? 'tag-warning' : (item.ptype === 'mid' ? 'tag-primary' : 'tag-gray')}}">
+          {{item.ptype === 'small' ? '小' : item.ptype === 'mid' ? '中' : item.ptype === 'big' ? '大' : '急'}}
+        </view>
+        <view class="tag tag-gray">{{item.express}}</view>
+        <text wx:if="{{item.name}}" class="pkg-name">{{item.name}}</text>
       </view>
       <text class="pkg-price">¥{{item.price}}</text>
     </view>
@@ -44,18 +49,21 @@
     </view>
   </view>
 
+  <!-- 取件信息（跑腿员可见） -->
   <view class="card">
     <view class="card-title">
-      <image class="ci" src="{{icons.lock_gray}}" mode="aspectFit" />
+      <image class="icon" src="{{icons.lock_gray}}" mode="aspectFit" />
       <text>取件信息（仅跑腿员可见）</text>
     </view>
     <view wx:if="{{role === 'runner'}}" class="locked-area">
-      <view wx:for="{{order.packages}}" wx:key="index" class="exp-card">
-        <view class="exp-head">
-          <van-tag plain round custom-class="pkg-type-tag pkg-type-{{item.ptype}}">{{item.ptype === 'small' ? '小包裹' : item.ptype === 'mid' ? '中包裹' : item.ptype === 'big' ? '大包裹' : '急件'}}</van-tag>
-          <van-tag plain round type="default" custom-class="pkg-express-tag">{{item.express}}</van-tag>
+      <view wx:for="{{order.packages}}" wx:key="index" class="exp-detail-card">
+        <view class="exp-detail-head">
+          <view class="tag {{item.ptype === 'big' ? 'tag-danger' : item.ptype === 'urgent' ? 'tag-warning' : (item.ptype === 'mid' ? 'tag-primary' : 'tag-gray')}}">
+            {{item.ptype === 'small' ? '小包裹' : item.ptype === 'mid' ? '中包裹' : item.ptype === 'big' ? '大包裹' : '急件'}}
+          </view>
+          <view class="tag tag-gray">{{item.express}}</view>
         </view>
-        <view class="exp-info">
+        <view class="exp-detail-info">
           <text class="hl">取件码 {{item.code}}</text>
           <text> · </text>
           <text class="hl">尾号 {{item.tail}}</text>
@@ -63,18 +71,19 @@
       </view>
     </view>
     <view wx:else class="locked-hint">
-      <image class="lh-ic" src="{{icons.lock_gray}}" mode="aspectFit" />
+      <image class="i-md" src="{{icons.lock_gray}}" mode="aspectFit" />
       <text>取件码已加密，仅跑腿员可见</text>
     </view>
   </view>
 
+  <!-- 送达信息 -->
   <view class="card">
     <view class="card-title">
-      <image class="ci" src="{{icons.home_orange}}" mode="aspectFit" />
+      <image class="icon" src="{{icons.home_orange}}" mode="aspectFit" />
       <text>送达信息</text>
     </view>
     <view class="info-row">
-      <image class="ic" src="{{icons.map_pin_orange}}" mode="aspectFit" />
+      <image class="i-sm" src="{{icons.map_pin_orange}}" mode="aspectFit" />
       <text class="it">{{order.address}}</text>
     </view>
     <view wx:if="{{order.note}}" class="info-row">
@@ -83,6 +92,7 @@
     </view>
   </view>
 
+  <!-- 进度追踪 -->
   <view class="card progress-card">
     <view class="card-title"><text>进度追踪</text></view>
     <view wx:for="{{flowSteps}}" wx:key="index" class="flow-item {{item.done && item.status !== 'cancelled' ? 'flow-done' : ''}} {{item.active && item.status !== 'cancelled' ? 'flow-active' : ''}} {{item.status === 'cancelled' ? 'flow-cancel' : ''}}">
@@ -95,24 +105,26 @@
     </view>
   </view>
 
+  <!-- 送达凭证 -->
   <view wx:if="{{order.deliveryProof}}" class="card">
     <view class="card-title">
-      <image class="ci" src="{{icons.camera_orange}}" mode="aspectFit" />
+      <image class="icon" src="{{icons.camera_orange}}" mode="aspectFit" />
       <text>送达凭证</text>
     </view>
     <image class="proof-img" src="{{order.deliveryProof}}" mode="widthFix" bindtap="previewProof" data-src="{{order.deliveryProof}}"></image>
     <view class="proof-tip"><text>点击图片查看大图</text></view>
   </view>
 
+  <!-- 联系 -->
   <view class="card">
     <view class="card-title">
-      <image class="ci" src="{{icons.phone_orange}}" mode="aspectFit" />
+      <image class="icon" src="{{icons.phone_orange}}" mode="aspectFit" />
       <text>联系</text>
     </view>
     <view wx:if="{{runner}}" class="contact-row">
       <view class="contact-left">
         <view class="contact-avatar">
-          <image src="{{icons.runner_orange}}" mode="aspectFit" class="ca-ic" />
+          <image class="i-lg" src="{{icons.runner_orange}}" mode="aspectFit" />
         </view>
         <view>
           <view class="contact-name"><text>{{runner.nickname}}</text></view>
@@ -120,17 +132,18 @@
         </view>
       </view>
       <van-button round custom-class="call-btn" bindtap="callRunner">
-        <image class="cb-ic" src="{{icons.phone_gray}}" mode="aspectFit" />联系
+        <text>📞 联系</text>
       </van-button>
     </view>
     <view wx:else class="empty-hint"><text>还未接单</text></view>
   </view>
 
+  <!-- 底部操作按钮 -->
   <view wx:if="{{canCancel || canAccept || canDeliver || canArrive || canConfirm}}" class="detail-actions">
-    <van-button wx:if="{{canCancel}}" plain round block custom-class="action-btn" bindtap="cancel">取消订单</van-button>
-    <van-button wx:if="{{canAccept}}" type="primary" round block custom-class="action-btn" bindtap="accept">立即接单</van-button>
-    <van-button wx:if="{{canDeliver}}" type="primary" round block custom-class="action-btn" bindtap="deliver">已取件，开始运送</van-button>
-    <van-button wx:if="{{canArrive}}" type="primary" round block custom-class="action-btn" bindtap="arrive">已送达</van-button>
-    <van-button wx:if="{{canConfirm}}" type="primary" round block custom-class="action-btn" bindtap="confirm">确认签收</van-button>
+    <van-button wx:if="{{canCancel}}" plain round bindtap="cancel">取消订单</van-button>
+    <van-button wx:if="{{canAccept}}" type="primary" round bindtap="accept">立即接单</van-button>
+    <van-button wx:if="{{canDeliver}}" type="primary" round bindtap="deliver">已取件，开始运送</van-button>
+    <van-button wx:if="{{canArrive}}" type="primary" round bindtap="arrive">已送达</van-button>
+    <van-button wx:if="{{canConfirm}}" type="primary" round bindtap="confirm">确认签收</van-button>
   </view>
 </view>

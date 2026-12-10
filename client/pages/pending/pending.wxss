@@ -1,4 +1,11 @@
-.page { padding-top: 48rpx; padding-bottom: calc(140rpx + env(safe-area-inset-bottom)); }
+/* ==========================================================================
+   大厅/待接单页 Pending
+   ========================================================================== */
+
+.pending-page {
+  padding-top: 48rpx;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
 
 .section-label {
   display: flex;
@@ -9,19 +16,9 @@
   font-weight: 600;
 }
 
-.order-card {
-  background: #fff;
-  border-radius: 24rpx;
-  margin: 16rpx 28rpx;
-  padding: 28rpx;
-  border: none;
-  box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.05);
-  transition: transform 0.12s;
-}
-.order-card:active { transform: scale(0.99); }
+/* ---------- 派单卡片 ---------- */
 
 .assign-card {
-  border: none;
   position: relative;
   background: linear-gradient(135deg, #fffbeb 0%, #fff 60%);
   box-shadow: 0 4rpx 20rpx rgba(212, 160, 23, 0.15);
@@ -31,68 +28,33 @@
   position: absolute;
   left: 0; top: 0; bottom: 0;
   width: 6rpx;
-  background: linear-gradient(180deg, #D4A017, #f59e0b);
+  background: linear-gradient(180deg, #f59e0b, #d97706);
   border-radius: 6rpx 0 0 6rpx;
 }
+
 .assign-badge {
   position: absolute;
   top: -14rpx;
   left: 24rpx;
   color: #fff !important;
-  font-size: 26rpx;
-  padding: 6rpx 16rpx;
+  font-size: 24rpx;
+  padding: 4rpx 14rpx;
   font-weight: 700;
   background: linear-gradient(135deg, #D4A017, #f59e0b) !important;
   border-color: transparent !important;
-  border-radius: 16rpx !important;
+  border-radius: 14rpx !important;
   box-shadow: 0 4rpx 12rpx rgba(212, 160, 23, 0.3);
 }
 
-.oc-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12rpx;
-}
-.oc-time { font-size: 26rpx; color: #9ca3af; }
-.oc-reward {
-  font-size: 48rpx;
-  color: #ff6b35;
-  font-weight: 800;
-  letter-spacing: -1rpx;
-}
-
-.oc-route {
-  background: #fafbfc;
-  border-radius: 16rpx;
-  padding: 18rpx 20rpx;
-  font-size: 26rpx;
-  border: none;
-  margin: 8rpx 0;
-}
-.route-r1 { margin-bottom: 4rpx; }
-.dotg { color: #7FA97A; font-size: 28rpx; margin-right: 10rpx; }
-.doto { color: #ff6b35; font-size: 28rpx; margin-right: 10rpx; }
-
-.oc-meta {
-  font-size: 26rpx;
-  color: #6b7280;
-  margin-top: 16rpx;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12rpx;
-  padding-top: 16rpx;
-  border-top: 2rpx solid #f3f4f6;
-}
-.meta-tag { margin-left: auto; }
+/* ---------- 按钮组 ---------- */
 
 .assign-actions {
   display: flex;
-  gap: 20rpx;
-  margin-top: 20rpx;
+  gap: 16rpx;
+  margin-top: 16rpx;
 }
-.btn-half { flex: 1; }
+.assign-actions .van-button { flex: 1; }
+
 .btn-accept {
   background: linear-gradient(135deg, #7FA97A, #5d8a58) !important;
   border: none !important;
