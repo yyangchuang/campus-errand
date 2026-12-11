@@ -5,80 +5,63 @@ def make_logo(size):
     s = size
     img = Image.new('RGBA', (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    r = int(s * 0.21)
 
-    # 圆角矩形背景 橙色斜向渐变
+    # 圆角方形底：靛蓝渐变
+    r = int(s * 0.22)
     for y in range(s):
         for x in range(s):
-            # 圆角遮罩
             inside = True
-            if x < r and y < r:
-                if math.sqrt((r - x) ** 2 + (r - y) ** 2) > r:
-                    inside = False
-            elif x >= s - r and y < r:
-                if math.sqrt((x - (s - r - 1)) ** 2 + (r - y) ** 2) > r:
-                    inside = False
-            elif x < r and y >= s - r:
-                if math.sqrt((r - x) ** 2 + (y - (s - r - 1)) ** 2) > r:
-                    inside = False
-            elif x >= s - r and y >= s - r:
-                if math.sqrt((x - (s - r - 1)) ** 2 + (y - (s - r - 1)) ** 2) > r:
-                    inside = False
+            corners = [
+                (r, r, 0, 0), (s - r - 1, r, s - r, 0),
+                (r, s - r - 1, 0, s - r), (s - r - 1, s - r - 1, s - r, s - r)
+            ]
+            for cx, cy, ox, oy in corners:
+                if ox <= x < ox + r and oy <= y < oy + r:
+                    if math.sqrt((cx - x) ** 2 + (cy - y) ** 2) > r:
+                        inside = False
+                        break
             if not inside:
                 continue
-            # 斜向渐变
-            t = x / s * 0.4 + y / s * 0.6
-            gr = int(255 - (255 - 229) * t)
-            gg = int(122 - (122 - 90) * t)
-            gb = int(69 - (69 - 43) * t)
+            t = x / s * 0.35 + y / s * 0.65
+            gr = int(99 - (99 - 67) * t)
+            gg = int(102 - (102 - 56) * t)
+            gb = int(241 - (241 - 202) * t)
             d.point((x, y), (gr, gg, gb, 255))
 
-    # 装饰点
-    def dot(cx, cy, rad, alpha=50):
-        for dy in range(-rad, rad + 1):
-            for dx in range(-rad, rad + 1):
-                if dx * dx + dy * dy <= rad * rad:
-                    px, py = cx + dx, cy + dy
-                    if 0 <= px < s and 0 <= py < s:
-                        d.point((px, py), (255, 255, 255, alpha))
-
-    dot(int(s * 0.18), int(s * 0.18), max(2, int(s * 0.08)), 50)
-    dot(int(s * 0.85), int(s * 0.82), max(2, int(s * 0.06)), 40)
-    dot(int(s * 0.82), int(s * 0.14), max(1, int(s * 0.03)), 40)
-
     white = (255, 255, 255, 255)
-    accent = (229, 90, 43, 255)
-    sw = max(3, int(s * 0.055))
+    dark = (67, 56, 202, 255)  # 深靛蓝，比底色深
 
-    # 头
-    head_cx = int(s * 0.52)
-    head_cy = int(s * 0.30)
-    head_r = int(s * 0.085)
-    d.ellipse([head_cx - head_r, head_cy - head_r, head_cx + head_r, head_cy + head_r], fill=white)
+    # --- 包裹盒子：实心白色圆角矩形 ---
+    box_left = int(s * 0.24)
+    box_top = int(s * 0.30)
+    box_right = int(s * 0.62)
+    box_bot = int(s * 0.70)
+    box_r = int(s * 0.06)
 
-    # 身体
-    body_top = (head_cx, head_cy + head_r)
-    body_bot = (int(s * 0.48), int(s * 0.62))
-    d.line([body_top, body_bot], fill=white, width=sw)
+    # 圆角矩形 = 矩形 + 4角圆 + 4边
+    d.rectangle([box_left + box_r, box_top, box_right - box_r, box_bot], fill=white)
+    d.rectangle([box_left, box_top + box_r, box_right, box_bot - box_r], fill=white)
+    d.ellipse([box_left, box_top, box_left + 2 * box_r, box_top + 2 * box_r], fill=white)
+    d.ellipse([box_right - 2 * box_r, box_top, box_right, box_top + 2 * box_r], fill=white)
+    d.ellipse([box_left, box_bot - 2 * box_r, box_left + 2 * box_r, box_bot], fill=white)
+    d.ellipse([box_right - 2 * box_r, box_bot - 2 * box_r, box_right, box_bot], fill=white)
 
-    # 手臂
-    arm_s = (head_cx, int(s * 0.40))
-    d.line([arm_s, (int(s * 0.70), int(s * 0.46))], fill=white, width=sw)
-    d.line([arm_s, (int(s * 0.30), int(s * 0.46))], fill=white, width=sw)
+    # --- 十字绑带：深靛蓝 ---
+    sw = max(3, int(s * 0.05))
+    mid_x = (box_left + box_right) // 2
+    mid_y = (box_top + box_bot) // 2
+    # 竖带（在包裹上）
+    d.rectangle([mid_x - sw // 2, box_top, mid_x + sw // 2 + 1, box_bot], fill=dark)
+    # 横带（在包裹上）
+    d.rectangle([box_left, mid_y - sw // 2, box_right, mid_y + sw // 2 + 1], fill=dark)
 
-    # 腿
-    hip = body_bot
-    d.line([hip, (int(s * 0.58), int(s * 0.72)), (int(s * 0.68), int(s * 0.84))], fill=white, width=sw)
-    d.line([hip, (int(s * 0.38), int(s * 0.72)), (int(s * 0.28), int(s * 0.84))], fill=white, width=sw)
-
-    # 包裹 (小方块)
-    pkg_x = int(s * 0.72)
-    pkg_y = int(s * 0.42)
-    pkg_s = int(s * 0.095)
-    d.rectangle([pkg_x - pkg_s, pkg_y - pkg_s, pkg_x + pkg_s, pkg_y + pkg_s], fill=white)
-    cross = max(1, int(s * 0.028))
-    d.rectangle([pkg_x - cross, pkg_y - pkg_s, pkg_x + cross, pkg_y + pkg_s], fill=accent)
-    d.rectangle([pkg_x - pkg_s, pkg_y - cross, pkg_x + pkg_s, pkg_y + cross], fill=accent)
+    # --- 右侧速度线 ---
+    sp = max(3, int(s * 0.04))
+    gap_start = box_right + int(s * 0.06)
+    for i, y_ratio in enumerate([0.40, 0.52, 0.64]):
+        y = int(s * y_ratio)
+        length = int(s * (0.18 if i == 0 else 0.14 if i == 1 else 0.16))
+        d.rectangle([gap_start, y - sp // 2, gap_start + length, y + sp // 2 + 1], fill=white)
 
     return img
 

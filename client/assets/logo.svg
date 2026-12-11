@@ -1,22 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ff7a45"/>
-      <stop offset="100%" stop-color="#e55a2b"/>
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4338ca"/>
     </linearGradient>
   </defs>
-  <rect width="200" height="200" rx="42" fill="url(#bg)"/>
-  <g fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="140" cy="48" r="14" fill="#ffffff" stroke="none"/>
-    <path d="M72 152 L104 116 L128 128 L156 88"/>
-    <path d="M104 116 L124 82"/>
-    <path d="M88 72 L124 82 L112 118 L76 108 Z" fill="#ffffff" stroke="none"/>
-    <path d="M60 164 L80 144" stroke-width="10"/>
-    <path d="M128 128 L148 152" stroke-width="10"/>
-  </g>
-  <g fill="#ffffff" opacity="0.25">
-    <circle cx="36" cy="36" r="16"/>
-    <circle cx="170" cy="160" r="12"/>
-    <circle cx="160" cy="28" r="6"/>
+  <rect width="200" height="200" rx="44" fill="url(#bg)"/>
+  <g fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 包裹盒子 -->
+    <rect x="52" y="68" width="76" height="70" rx="6"/>
+    <!-- 十字绑带 -->
+    <line x1="90" y1="68" x2="90" y2="138"/>
+    <line x1="52" y1="103" x2="128" y2="103"/>
+    <!-- 右侧速度线 -->
+    <line x1="142" y1="80" x2="170" y2="80"/>
+    <line x1="142" y1="100" x2="164" y2="100"/>
+    <line x1="142" y1="120" x2="168" y2="120"/>
   </g>
 </svg>
