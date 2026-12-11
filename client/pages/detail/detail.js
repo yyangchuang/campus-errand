@@ -36,6 +36,7 @@ Page({
     order: null,
     user: null,
     role: 'user',
+    pkgExpanded: true,
     flowSteps: [],
     timelineLabels: {},
     isCancelled: false,
@@ -267,6 +268,10 @@ Page({
 
   previewProof(e) {
     wx.previewImage({ urls: [e.currentTarget.dataset.src] });
+  },
+
+  togglePkg() {
+    this.setData({ pkgExpanded: !this.data.pkgExpanded });
   },
 
   async confirm() {

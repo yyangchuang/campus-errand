@@ -44,68 +44,165 @@
 }
 .eta-card.eta-urgent .eta-time-big { color: #ea580c; }
 
-/* ---------- 状态头部 ---------- */
+/* ---------- 收敛版 Hero ---------- */
 
-.detail-header {
-  margin: 20rpx 28rpx;
-  padding: 28rpx;
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 60%, #4338ca 100%);
-  border-radius: 20rpx;
+.hero {
+  margin: 0;
+  padding: 80rpx 32rpx 48rpx;
+  background: linear-gradient(140deg, #6366f1 0%, #4f46e5 50%, #4338ca 100%);
+  border-radius: 0 0 40rpx 40rpx;
   color: #fff;
-  box-shadow: 0 8rpx 32rpx rgba(79, 70, 229, 0.3);
-  position: relative;
+  box-shadow: 0 8rpx 24rpx rgba(79, 70, 229, 0.25);
   overflow: hidden;
 }
-.detail-header::before {
-  content: '';
-  position: absolute;
-  top: -40rpx;
-  right: -40rpx;
-  width: 200rpx;
-  height: 200rpx;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 50%;
-}
-.detail-header.cancel {
-  background: linear-gradient(135deg, #6b7280, #4b5563);
-  box-shadow: 0 8rpx 32rpx rgba(107, 114, 128, 0.25);
+.hero-cancel {
+  background: linear-gradient(140deg, #6b7280, #4b5563);
+  box-shadow: 0 8rpx 24rpx rgba(107, 114, 128, 0.2);
 }
 
-.dh-head {
+/* 顶部：状态大字 */
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28rpx;
+}
+.hero-status {
+  font-size: 40rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+}
+.hero-tags { display: flex; gap: 8rpx; }
+.hero-tag {
+  color: #fff !important;
+  background: rgba(255,255,255,0.20) !important;
+  border-color: rgba(255,255,255,0.30) !important;
+  font-size: 22rpx !important;
+}
+
+/* 路线区（收敛版：白底圆点 + 细线 + 灰辅助） */
+.hero-route {
+  position: relative;
+  padding: 4rpx 0;
+}
+.hr-node {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+.hr-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  margin-top: 12rpx;
+  flex-shrink: 0;
+}
+.hr-dot-orange {
+  background: #fff;
+  border: 4rpx solid #f97316;
+}
+.hr-dot-green {
+  background: #fff;
+  border: 4rpx solid #22c55e;
+}
+.hr-line {
+  width: 2rpx;
+  height: 28rpx;
+  background: rgba(255,255,255,0.5);
+  margin-left: 7rpx;
+}
+.hr-body { flex: 1; }
+.hr-main {
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.3;
+  display: block;
+  margin-bottom: 4rpx;
+}
+.hr-sub {
+  font-size: 22rpx;
+  opacity: 0.60;
+  line-height: 1.3;
+}
+
+/* 底部：订单号 + 价格 */
+.hero-foot {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 12rpx;
-  position: relative;
-  z-index: 1;
+  align-items: flex-end;
+  margin-top: 32rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid rgba(255,255,255,0.18);
 }
-.dh-tags { display: flex; gap: 8rpx; }
-.dh-tag {
-  color: #fff !important;
-  background: rgba(255,255,255,0.2) !important;
-  border-color: rgba(255,255,255,0.3) !important;
-  font-size: 24rpx !important;
+.hero-order-id {
+  font-size: 22rpx;
+  opacity: 0.65;
 }
-.dh-price {
-  font-size: 56rpx;
+.hero-price {
+  font-size: 52rpx;
   font-weight: 800;
   letter-spacing: -1rpx;
 }
-.dh-title {
-  font-size: 30rpx;
-  font-weight: 600;
-  margin-bottom: 6rpx;
-  position: relative;
-  z-index: 1;
+
+/* 跑腿员胶囊 */
+.hero-runner {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  background: rgba(255,255,255,0.16);
+  border: 2rpx solid rgba(255,255,255,0.22);
+  border-radius: 20rpx;
+  padding: 14rpx 20rpx;
 }
-.dh-id {
-  font-size: 24rpx;
-  opacity: 0.85;
-  position: relative;
-  z-index: 1;
+.hr-avatar {
+  width: 56rpx; height: 56rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.25);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.hr-info {
+  flex: 1;
+  display: flex; flex-direction: column; gap: 2rpx;
+}
+.hr-label { font-size: 22rpx; opacity: 0.70; }
+.hr-name  { font-size: 28rpx; font-weight: 600; }
+.hr-call {
+  display: flex; align-items: center; gap: 6rpx;
+  background: #fff; color: #4f46e5;
+  padding: 8rpx 20rpx; border-radius: 100rpx;
+  font-size: 24rpx; font-weight: 600;
+  flex-shrink: 0;
 }
 
-/* ---------- 快递行 ---------- */
+/* ---------- 快递卡片（可折叠） ---------- */
+
+.pkg-card .card-title-clickable {
+  cursor: pointer;
+}
+.pkg-card .card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card-title-left {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.pkg-chevron {
+  width: 36rpx;
+  height: 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease;
+  transform: rotate(90deg);
+}
+.pkg-chevron-open {
+  transform: rotate(-90deg);
+}
 
 .pkg-row {
   display: flex;
@@ -165,18 +262,6 @@
 }
 .exp-detail-head { display: flex; align-items: center; gap: 6rpx; margin-bottom: 6rpx; flex-wrap: wrap; }
 .exp-detail-info { font-size: 24rpx; color: #1f2937; font-weight: 500; }
-
-/* ---------- 信息行 ---------- */
-
-.info-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 12rpx;
-  padding: 12rpx 0;
-  font-size: 26rpx;
-  color: #1f2937;
-}
-.info-row .il { color: #9ca3af; font-size: 24rpx; width: 120rpx; flex-shrink: 0; }
 
 /* ---------- 进度追踪 ---------- */
 
