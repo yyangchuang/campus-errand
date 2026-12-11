@@ -27,26 +27,36 @@
     <block wx:else>
       <view wx:for="{{filteredList}}" wx:key="id" class="order-card" bindtap="goDetail" data-id="{{item.id}}">
         <view class="oc-head">
-          <view class="oc-tags">
-            <van-tag type="{{item.statusTagType}}" plain="{{item.statusTagPlain}}" round>{{item.statusLabel}}</van-tag>
-            <van-tag wx:if="{{item.urgent}}" type="danger" plain round>急件</van-tag>
-            <van-tag wx:if="{{item.takeMode === 'assign'}}" type="warning" plain round custom-class="assign-tag">派单</van-tag>
+          <view class="oc-head-left">
+            <text class="oc-type">帮我取</text>
+            <view class="oc-tags">
+              <van-tag wx:if="{{item.takeMode === 'assign'}}" type="warning" plain round custom-class="assign-tag">派单</van-tag>
+              <van-tag wx:if="{{item.urgent}}" type="danger" plain round>急件</van-tag>
+            </view>
           </view>
-          <text class="oc-time">{{item.timeLabel}}</text>
+          <text class="oc-status">{{item.statusLabel}}</text>
         </view>
+        <view class="oc-divider"></view>
         <view class="oc-route">
           <view class="route-row">
             <text class="route-dot-orange">●</text>
-            <text>{{item.stationName}}</text>
+            <view class="route-content">
+              <text class="route-main">{{item.stationName}}</text>
+              <text class="route-sub">{{item.stationAddr}}</text>
+            </view>
           </view>
           <view class="route-row">
             <text class="route-dot-green">●</text>
-            <text>{{item.address}}</text>
+            <view class="route-content">
+              <text class="route-main">{{item.address}}</text>
+              <text class="route-sub">{{item.note || ''}}</text>
+            </view>
           </view>
         </view>
+        <view class="oc-divider"></view>
         <view class="oc-foot">
+          <text class="oc-time">⏱ {{item.timeLabel}}</text>
           <text class="oc-reward">¥{{item.total}}</text>
-          <text class="oc-detail">查看详情</text>
         </view>
       </view>
     </block>

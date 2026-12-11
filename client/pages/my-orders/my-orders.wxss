@@ -84,31 +84,136 @@
   border-radius: 4rpx;
 }
 
-/* ---------- 订单卡片（仅我的单页面覆盖） ---------- */
+/* ---------- 订单卡片（uu 跑腿风格） ---------- */
 
 .myorders-page .order-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
-  padding: 20rpx 24rpx 18rpx 24rpx;
-  margin: 10rpx var(--page-h-padding);
-  box-shadow: 0 2rpx 12rpx rgba(99, 102, 241, 0.06);
+  background: #ffffff;
+  padding: 0;
+  margin: 16rpx var(--page-h-padding);
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(31, 41, 55, 0.06);
   overflow: hidden;
+  position: relative;
 }
 .myorders-page .order-card::before {
-  top: 0;
-  bottom: 0;
-  width: 4rpx;
-  border-radius: 0;
+  display: none;
 }
-.myorders-page .oc-head { margin-bottom: 10rpx; }
-.myorders-page .oc-reward { font-size: 34rpx; font-weight: 800; }
+
+/* 头部：左类型+标签 / 右状态大字 */
+.myorders-page .oc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 28rpx;
+  margin-bottom: 0;
+}
+.myorders-page .oc-head-left {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+.myorders-page .oc-type {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  letter-spacing: 1rpx;
+}
+.myorders-page .oc-tags {
+  display: flex;
+  gap: 10rpx;
+}
+.myorders-page .oc-status {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* 分隔线 */
+.myorders-page .oc-divider {
+  height: 2rpx;
+  background: var(--border-light);
+  margin: 0 28rpx;
+}
+
+/* 路线区 */
 .myorders-page .oc-route {
   background: transparent;
   border-radius: 0;
-  padding: 0;
+  padding: 16rpx 28rpx;
   margin: 0;
   font-size: var(--font-md);
 }
-.myorders-page .route-row { margin-bottom: 2rpx; }
-.myorders-page .route-dot-green,
-.myorders-page .route-dot-orange { font-size: 20rpx; }
-.myorders-page .oc-foot { margin-top: 6rpx; padding-top: 0; border-top: none; }
+.myorders-page .route-row {
+  display: flex;
+  gap: 14rpx;
+  margin-bottom: 12rpx;
+  position: relative;
+}
+.myorders-page .route-row:last-child {
+  margin-bottom: 0;
+}
+.myorders-page .route-dot-orange,
+.myorders-page .route-dot-green {
+  font-size: 18rpx;
+  line-height: 44rpx;
+  flex-shrink: 0;
+  width: 28rpx;
+  text-align: center;
+}
+.myorders-page .route-dot-orange { color: #f97316; }
+.myorders-page .route-dot-green { color: #22c55e; }
+
+/* 连接线：两个点之间画竖线 */
+.myorders-page .oc-route {
+  position: relative;
+}
+.myorders-page .oc-route::before {
+  content: '';
+  position: absolute;
+  left: 28rpx;
+  top: 28rpx;
+  bottom: 28rpx;
+  width: 2rpx;
+  background: var(--border-light);
+}
+
+.myorders-page .route-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+  padding-bottom: 4rpx;
+}
+.myorders-page .route-main {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+.myorders-page .route-sub {
+  font-size: 24rpx;
+  color: var(--text-quaternary);
+  line-height: 1.4;
+}
+
+/* 底部：左时间 / 右价格 */
+.myorders-page .oc-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 28rpx;
+  margin-top: 0;
+  border-top: none;
+}
+.myorders-page .oc-time {
+  font-size: 24rpx;
+  color: var(--text-quaternary);
+}
+.myorders-page .oc-reward {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: var(--color-primary);
+}

@@ -57,11 +57,9 @@ Page({
         processingCount,
         orderList: list.map(o => {
           const st = STATUS_MAP[o.status] || { label: o.status, tagType: 'default', tagPlain: true };
-          const diff = now - o.createdAt;
-          const m = Math.floor(diff / 60000);
-          let timeLabel = '刚刚';
-          if (m >= 60) timeLabel = Math.floor(m / 60) + '小时前';
-          else if (m >= 1) timeLabel = m + '分钟前';
+          const d = new Date(o.createdAt);
+          const pad = n => n < 10 ? '0' + n : n;
+          const timeLabel = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
           const packages = o.packages || [];
           return {
             ...o,
