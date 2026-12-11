@@ -17,6 +17,7 @@ Page({
     roleLabel: '我发的',
     orderList: [],
     filteredList: [],
+    processingCount: 0,
     filterTabs: [
       { key: 'all', label: '全部' },
       { key: 'pending', label: '待接单' },
@@ -51,7 +52,9 @@ Page({
       const user = wx.getStorageSync('userInfo');
       const list = await api.getMine(user.role);
       const now = Date.now();
+      const processingCount = list.filter(o => o.status !== 'completed' && o.status !== 'cancelled').length;
       this.setData({
+        processingCount,
         orderList: list.map(o => {
           const st = STATUS_MAP[o.status] || { label: o.status, tagType: 'default', tagPlain: true };
           const diff = now - o.createdAt;

@@ -6,9 +6,14 @@
   </block>
 
   <block wx:else>
-    <view class="page-header">
-      <text class="page-title">{{roleLabel}}</text>
-      <text class="page-sub">共 {{orderList.length}} 单</text>
+    <!-- Hero 头部（与发任务页风格一致） -->
+    <view class="myorders-hero">
+      <view class="deco-3"></view>
+      <view class="myorders-hero-inner">
+        <text class="hero-label">校园跑腿</text>
+        <text class="hero-title">{{roleLabel}}</text>
+        <text class="hero-sub">共 {{orderList.length}} 单 · 进行中 {{processingCount}}</text>
+      </view>
     </view>
 
     <van-tabs active="{{filterActive}}" bind:change="onTabChange" sticky swipeable custom-class="myorders-tabs">
@@ -24,6 +29,7 @@
         <view class="oc-head">
           <view class="oc-tags">
             <van-tag type="{{item.statusTagType}}" plain="{{item.statusTagPlain}}" round>{{item.statusLabel}}</van-tag>
+            <van-tag wx:if="{{item.urgent}}" type="danger" plain round>急件</van-tag>
             <van-tag wx:if="{{item.takeMode === 'assign'}}" type="warning" plain round custom-class="assign-tag">派单</van-tag>
           </view>
           <text class="oc-time">{{item.timeLabel}}</text>
@@ -37,10 +43,6 @@
             <text class="route-dot-green">●</text>
             <text>{{item.address}}</text>
           </view>
-        </view>
-        <view class="oc-meta">
-          <view class="tag tag-gray">{{item.packages.length}}件</view>
-          <view wx:if="{{item.urgent}}" class="tag tag-warning">急件</view>
         </view>
         <view class="oc-foot">
           <text class="oc-reward">¥{{item.total}}</text>
