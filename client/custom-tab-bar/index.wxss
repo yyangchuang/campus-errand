@@ -11,10 +11,10 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-around;
-  height: 110rpx;
+  height: 130rpx;
   padding-bottom: env(safe-area-inset-bottom);
   background: #ffffff;
-  border-top: 1rpx solid rgba(0, 0, 0, 0.06);
+  border-top: 2rpx solid var(--border-light);
   z-index: 999;
 }
 

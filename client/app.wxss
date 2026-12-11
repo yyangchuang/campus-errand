@@ -94,7 +94,7 @@ page {
 
   /* ---------- 其他 ---------- */
   --nav-bar-height: 88rpx;
-  --tab-bar-height: 100rpx;
+  --tab-bar-height: 130rpx;
   --safe-bottom: env(safe-area-inset-bottom);
 
   /* ---------- Vant 主题覆盖 ---------- */
