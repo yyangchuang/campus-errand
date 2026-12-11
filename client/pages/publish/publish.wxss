@@ -4,7 +4,7 @@
 
 .publish-page {
   min-height: 100vh;
-  padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--tab-bar-height) + 120rpx + env(safe-area-inset-bottom));
 }
 
 /* ---------- 顶部 Hero ---------- */
@@ -89,24 +89,190 @@
   font-weight: 500;
 }
 
-/* ---------- 卡片内表单行 ---------- */
+/* ---------- 驿站触发 ---------- */
 
-.picker-row {
+.station-trigger {
+  padding: 16rpx 0 8rpx;
+  transition: opacity 0.12s;
+}
+.station-trigger:active { opacity: 0.6; }
+.station-trigger-main {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8rpx 0;
+}
+.station-trigger-name {
   font-size: 30rpx;
   font-weight: 500;
   color: var(--text-primary);
 }
-.addr-hint {
+.station-trigger-addr {
   display: flex;
   align-items: center;
   gap: 8rpx;
   font-size: 24rpx;
   color: var(--text-quaternary);
-  margin-top: 6rpx;
+  margin-top: 4rpx;
+}
+
+/* ---------- 驿站弹层 ---------- */
+
+.station-sheet {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 32rpx 0;
+}
+.station-sheet-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  text-align: center;
+  padding: 36rpx 0 20rpx;
+  color: var(--text-primary);
+  position: relative;
+}
+.station-sheet-title::before {
+  content: '';
+  position: absolute;
+  top: 12rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56rpx;
+  height: 6rpx;
+  background: var(--border-default);
+  border-radius: 3rpx;
+}
+
+.station-search {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: var(--bg-input);
+  border: 2rpx solid var(--border-default);
+  border-radius: 20rpx;
+  padding: 0 20rpx;
+  height: 72rpx;
+  margin-bottom: 20rpx;
+  transition: border-color 0.15s;
+}
+.station-search:focus-within {
+  border-color: var(--color-primary);
+  background: var(--bg-card);
+}
+.station-search-icon {
+  width: 28rpx;
+  height: 28rpx;
+  border: 3rpx solid var(--text-quaternary);
+  border-radius: 50%;
+  position: relative;
+  flex-shrink: 0;
+}
+.station-search-icon::after {
+  content: '';
+  position: absolute;
+  width: 14rpx;
+  height: 3rpx;
+  background: var(--text-quaternary);
+  right: -10rpx;
+  bottom: -8rpx;
+  transform: rotate(45deg);
+  border-radius: 2rpx;
+}
+.station-search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--text-primary);
+  height: 100%;
+}
+.station-search-clear {
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.station-search-clear:active { background: var(--border-light); }
+
+.station-list {
+  flex: 1;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.station-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 24rpx;
+  background: var(--bg-card);
+  border: 2rpx solid var(--border-light);
+  border-radius: 16rpx;
+  margin-bottom: 12rpx;
+  transition: all 0.15s;
+}
+.station-item:active { transform: scale(0.995); }
+.station-item.active {
+  background: linear-gradient(135deg, var(--color-primary-bg), #f5f3ff);
+  border-color: var(--color-primary);
+}
+.station-item-left { flex: 1; min-width: 0; }
+.station-item-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6rpx;
+}
+.station-item.active .station-item-name { color: var(--color-primary); }
+.station-item-addr {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 24rpx;
+  color: var(--text-quaternary);
+}
+.station-item-check {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.station-item-check .i-sm {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* 空状态 */
+.station-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80rpx 0;
+}
+.station-empty-icon {
+  font-size: 64rpx;
+  margin-bottom: 16rpx;
+}
+.station-empty-text {
+  font-size: 28rpx;
+  color: var(--text-tertiary);
+  font-weight: 500;
+  margin-bottom: 6rpx;
+}
+.station-empty-sub {
+  font-size: 24rpx;
+  color: var(--text-quaternary);
 }
 
 /* ---------- 快递卡片 ---------- */
@@ -222,6 +388,18 @@
 }
 .textarea-field:focus { background: #fff; border-color: var(--color-primary); }
 
+/* ETA 触发 */
+.eta-input-row { transition: opacity 0.12s; }
+.eta-input-row:active { opacity: 0.6; }
+.eta-input-row .eta-trigger-value {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 /* ---------- 价格卡片 ---------- */
 
 .price-summary {
@@ -264,13 +442,13 @@
   left: 0;
   right: 0;
   background: #fff;
-  padding: 20rpx 28rpx;
-  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid var(--border-light);
+  padding: 14rpx 28rpx;
+  padding-bottom: calc(14rpx + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   gap: 24rpx;
   z-index: 100;
-  box-shadow: 0 -8rpx 32rpx rgba(31, 41, 55, 0.08);
 }
 .publish-sticky.sticky-with-tabbar {
   bottom: var(--tab-bar-height);
@@ -468,9 +646,8 @@
   font-size: 32rpx;
   font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: 16rpx;
-  padding: 12rpx 0 16rpx;
-  border-bottom: 2rpx solid var(--border-light);
+  text-align: center;
+  padding: 36rpx 0 20rpx;
   position: relative;
 }
 .eta-title::before {
@@ -485,14 +662,18 @@
   border-radius: 3rpx;
 }
 
-.eta-scroll { max-height: 62vh; padding: 8rpx 32rpx 32rpx; }
+.eta-scroll {
+  max-height: 62vh;
+  padding: 0 32rpx calc(32rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
 
 .eta-section { margin-bottom: 28rpx; }
 .eta-section:last-child { margin-bottom: 0; }
 .eta-section-title {
   font-size: 24rpx;
   color: var(--text-tertiary);
-  margin-bottom: 12rpx;
+  margin-bottom: 20rpx;
   display: flex;
   align-items: center;
   gap: 8rpx;
@@ -506,6 +687,39 @@
 }
 .eta-dot.hot { background: var(--color-primary); }
 
+/* 日期选中态 */
+.eta-day-tabs {
+  display: flex;
+  gap: 16rpx;
+  padding: 0 0 20rpx;
+  border-bottom: 2rpx solid var(--border-light);
+  margin-bottom: 20rpx;
+}
+.eta-day-tab {
+  padding: 10rpx 20rpx;
+  font-size: 26rpx;
+  color: var(--text-tertiary);
+  font-weight: 400;
+  border-radius: 12rpx 12rpx 0 0;
+  position: relative;
+  transition: all 0.15s;
+}
+.eta-day-tab.active {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.eta-day-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -2rpx;
+  left: 20%;
+  right: 20%;
+  height: 4rpx;
+  background: var(--color-primary);
+  border-radius: 2rpx;
+}
+
+/* quick card */
 .eta-quick-card {
   display: flex;
   justify-content: space-between;
@@ -514,12 +728,14 @@
   background: var(--bg-input);
   border: 2rpx solid var(--border-default);
   border-radius: 16rpx;
-  transition: all 0.15s;
+  margin-bottom: 28rpx;
+  transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
 }
+.eta-quick-card:active { transform: scale(0.99); }
 .eta-quick-card.active {
-  background: var(--color-primary-bg);
+  background: linear-gradient(135deg, var(--color-primary-bg), #f5f3ff);
   border-color: var(--color-primary);
-  box-shadow: 0 4rpx 16rpx rgba(79, 70, 229, 0.1);
+  box-shadow: 0 4rpx 16rpx rgba(99, 102, 241, 0.12);
 }
 .eta-quick-card .ql {
   display: flex;
@@ -532,14 +748,17 @@
 }
 .eta-quick-card.active .ql { color: var(--color-primary); }
 .eta-quick-card .qs { font-size: 24rpx; color: var(--text-quaternary); }
+.eta-quick-card.active .qs { color: var(--text-tertiary); }
 .eta-quick-card .check-mark {
-  width: 40rpx;
-  height: 40rpx;
-  border-radius: 50%;
-  background: var(--color-primary);
-  flex-shrink: 0;
+  display: none;
 }
 
+@keyframes etaPop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* slot grid */
 .eta-slot-grid {
   display: flex;
   flex-wrap: wrap;
@@ -547,15 +766,16 @@
 }
 .eta-slot {
   width: calc(33.333% - 8rpx);
-  padding: 18rpx 0;
+  padding: 12rpx 0;
   background: var(--bg-input);
   border: 2rpx solid var(--border-default);
   border-radius: 12rpx;
   text-align: center;
   font-size: 24rpx;
   color: var(--text-secondary);
-  transition: all 0.12s;
+  transition: all 0.15s;
 }
+.eta-slot:active { transform: scale(0.96); }
 .eta-slot.active {
   background: var(--color-primary);
   color: #fff;

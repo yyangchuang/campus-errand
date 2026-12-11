@@ -5,7 +5,11 @@ const { ICONS } = require('../../utils/icons.js');
 Page({
   data: {
     icons: ICONS,
-    stations: [],
+    stations: [
+      { id: 'S001', name: '顺丰驿站', addr: '1号宿舍楼北' },
+      { id: 'S002', name: '京东自提柜', addr: '2号宿舍楼南' },
+      { id: 'S003', name: '菜鸟驿站', addr: '食堂旁边' }
+    ],
     expressList: [],
     pricing: {},
     ptypeOptions: [
@@ -37,7 +41,14 @@ Page({
     etaQuick: null,
     etaGroups: [],
     etaChosenVal: '',
-    bannerDismissed: false
+    bannerDismissed: false,
+
+    // 驿站选择弹层
+    showStationSheet: false,
+    stationLoading: false,
+    stationKeyword: '',
+    stationList: [],      // 当前显示（过滤后）
+    stationAll: []        // 全量原始数据
   },
 
   onLoad() {
@@ -55,16 +66,17 @@ Page({
       start.setHours(hour, minute, 0, 0);
       if (start.getTime() <= now.getTime() + 30 * 60000) return null;
 
-      const end = new Date(start.getTime() + 60 * 60000);
+      const end = new Date(start.getTime() + 120 * 60000);
       const dateStr = start.getFullYear() + '-' + pad(start.getMonth() + 1) + '-' + pad(start.getDate());
       const startStr = pad(hour) + ':' + pad(minute);
       const endStr = pad(end.getHours()) + ':' + pad(end.getMinutes());
 
       let dateLabel;
-      const md = (start.getMonth() + 1) + '/' + start.getDate();
-      if (offsetDays === 0) dateLabel = '今天 ' + md;
-      else if (offsetDays === 1) dateLabel = '明天 ' + md;
-      else dateLabel = weekday[start.getDay()] + ' ' + md;
+      const m = start.getMonth() + 1;
+      const d = start.getDate();
+      if (offsetDays === 0) dateLabel = '今天 · ' + m + '月' + d + '日';
+      else if (offsetDays === 1) dateLabel = '明天 · ' + m + '月' + d + '日';
+      else dateLabel = weekday[start.getDay()] + ' · ' + m + '月' + d + '日';
 
       return {
         dateLabel,
@@ -78,7 +90,7 @@ Page({
     const slots = [];
     const hourRanges = [10, 22];
     for (let day = 0; day < 3; day++) {
-      for (let h = hourRanges[0]; h < hourRanges[1]; h++) {
+      for (let h = hourRanges[0]; h < hourRanges[1]; h += 2) {
         const s = makeSlot(h, 0, day);
         if (s) slots.push(s);
       }
@@ -97,7 +109,7 @@ Page({
     });
 
     const quickDate = new Date(now.getTime() + 60 * 60000);
-    const quickMd = (quickDate.getMonth() + 1) + '/' + quickDate.getDate();
+    const quickMd = (quickDate.getMonth() + 1) + '月' + quickDate.getDate() + '日';
     const quickSub = '最快 ' + quickMd + ' ' + pad(quickDate.getHours()) + ':' + pad(quickDate.getMinutes()) + ' 左右送达';
     const quickDisplay = quickMd + ' ' + pad(quickDate.getHours()) + ':' + pad(quickDate.getMinutes()) + ' 左右';
 
@@ -131,15 +143,24 @@ Page({
     });
 
     api.getStations().then(stations => {
-      this.setData({ stations });
+      const list = (stations || []).map((s, i) => ({
+        ...s,
+        _idx: i
+      }));
+      this.setData({
+        stationAll: list,
+        stationList: list
+      });
     }).catch(e => {
       console.error('get stations failed', e);
+      const fallback = [
+        { id: 'S001', name: '顺丰驿站', addr: '1号宿舍楼北', _idx: 0 },
+        { id: 'S002', name: '京东自提柜', addr: '2号宿舍楼南', _idx: 1 },
+        { id: 'S003', name: '菜鸟驿站', addr: '食堂旁边', _idx: 2 }
+      ];
       this.setData({
-        stations: [
-          { id: 'S001', name: '顺丰驿站', addr: '1号宿舍楼北' },
-          { id: 'S002', name: '京东自提柜', addr: '2号宿舍楼南' },
-          { id: 'S003', name: '菜鸟驿站', addr: '食堂旁边' }
-        ]
+        stationAll: fallback,
+        stationList: fallback
       });
     });
   },
@@ -156,6 +177,41 @@ Page({
 
   onStationChange(e) {
     this.setData({ stationIdx: Number(e.detail.value) });
+  },
+
+  /* ---------- 驿站弹层 ---------- */
+  openStationSheet() {
+    this.setData({
+      showStationSheet: true,
+      stationKeyword: '',
+      stationList: this.data.stationAll
+    });
+  },
+  closeStationSheet() {
+    this.setData({ showStationSheet: false });
+  },
+  onStationKeyword(e) {
+    const kw = typeof e.currentTarget !== 'undefined'
+      ? ((e.currentTarget.dataset && e.currentTarget.dataset.value) || '')
+      : ((e.detail && e.detail.value) || '').trim();
+    const all = this.data.stationAll;
+    const list = kw
+      ? all.filter(s =>
+          (s.name || '').indexOf(kw) > -1 ||
+          (s.addr || '').indexOf(kw) > -1
+        )
+      : all;
+    this.setData({ stationKeyword: kw, stationList: list });
+  },
+  pickStation(e) {
+    const idx = Number(e.currentTarget.dataset.idx);
+    const station = this.data.stationAll[idx];
+    if (!station) return;
+    this.setData({
+      stationIdx: idx,
+      showStationSheet: false
+    });
+    wx.vibrateShort({ type: 'light' });
   },
 
   onEtaDateChange(e) {},
@@ -179,6 +235,7 @@ Page({
       }
     }
     if (!target) return;
+    wx.vibrateShort({ type: 'light' });
 
     const isQuick = target.isQuick;
     let display;

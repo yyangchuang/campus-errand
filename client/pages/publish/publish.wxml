@@ -21,15 +21,12 @@
       <image class="icon" src="{{icons.map_pin_orange}}" mode="aspectFit" />
       <text>快递驿站</text>
     </view>
-    <picker mode="selector" range="{{stations}}" range-key="name" value="{{stationIdx}}" bindchange="onStationChange">
-      <view class="picker-row">
-        <text>{{stations[stationIdx].name}}</text>
+    <view class="station-trigger" bindtap="openStationSheet">
+      <view class="station-trigger-main">
+        <text class="station-trigger-name">{{stations[stationIdx].name}}</text>
         <image class="i-sm" src="{{icons.chevron_gray}}" mode="aspectFit" />
       </view>
-    </picker>
-    <view class="addr-hint">
-      <image class="i-xs" src="{{icons.map_pin_gray}}" mode="aspectFit" />
-      <text>{{stations[stationIdx].addr}}</text>
+      <view class="station-trigger-addr">{{stations[stationIdx].addr}}</view>
     </view>
   </view>
 
@@ -74,9 +71,9 @@
       <input class="value" placeholder="如：3号宿舍楼 512室" placeholder-style="color:#d1d5db" value="{{address}}" bindinput="onAddressInput" />
     </view>
 
-    <view class="input-row" bindtap="showEtaSheet">
-      <text class="label">希望送达</text>
-      <view class="value">
+    <view class="input-row eta-input-row" bindtap="showEtaSheet">
+      <text class="label">送达时间</text>
+      <view class="eta-trigger-value">
         <text>{{etaDisplay}}</text>
         <image class="i-sm" src="{{icons.chevron_gray}}" mode="aspectFit" />
       </view>
@@ -183,25 +180,21 @@
 
 <!-- ETA 选择弹层 -->
 <van-popup show="{{showEtaSheet}}" position="bottom" round closeable bind:close="closeEtaSheet">
-  <view class="eta-title">希望送达</view>
+  <view class="eta-title">送达时间</view>
   <scroll-view class="eta-scroll" scroll-y>
 
-    <view class="eta-section">
-      <view class="eta-section-title">
-        <view class="eta-dot hot"></view>
-        <text>立即送达</text>
-      </view>
-      <view class="eta-quick-card {{etaQuick.value === etaChosenVal ? 'active' : ''}}"
-            data-value="{{etaQuick.value}}"
-            bindtap="pickEta">
-        <view class="flex-col flex-1">
-          <view class="ql">
-            <image class="i-sm" src="{{icons.bike_orange}}" mode="aspectFit" />
-            <text>最快送达</text>
-          </view>
-          <view class="qs">{{etaQuick.sub}}</view>
+    <view class="eta-quick-card {{etaQuick.value === etaChosenVal ? 'active' : ''}}"
+          data-value="{{etaQuick.value}}"
+          bindtap="pickEta">
+      <view class="flex-col flex-1">
+        <view class="ql">
+          <image class="i-sm" src="{{icons.bike_orange}}" mode="aspectFit" />
+          <text>立即送达</text>
         </view>
-        <image wx:if="{{etaQuick.value === etaChosenVal}}" class="check-mark" src="{{icons.check_orange}}" mode="aspectFit" />
+        <view class="qs">{{etaQuick.sub}}</view>
+      </view>
+      <view wx:if="{{etaQuick.value === etaChosenVal}}" class="check-mark">
+        <image class="i-sm" src="{{icons.check_white}}" mode="aspectFit" />
       </view>
     </view>
 
@@ -222,4 +215,58 @@
     </view>
 
   </scroll-view>
+</van-popup>
+
+<!-- 驿站选择弹层 -->
+<van-popup show="{{showStationSheet}}" position="bottom" round closeable
+           custom-style="height: 72vh;"
+           bind:close="closeStationSheet">
+  <view class="station-sheet">
+    <view class="station-sheet-title">选快递驿站</view>
+
+    <!-- 搜索框 -->
+    <view class="station-search">
+      <view class="station-search-icon"></view>
+      <input class="station-search-input"
+             placeholder="搜索驿站名或地址"
+             placeholder-style="color: var(--text-placeholder)"
+             value="{{stationKeyword}}"
+             bindinput="onStationKeyword"
+             confirm-type="search" />
+      <view wx:if="{{stationKeyword}}" class="station-search-clear" bindtap="onStationKeyword" data-value="">
+        <image class="i-xs" src="{{icons.x_gray}}" mode="aspectFit" />
+      </view>
+    </view>
+
+    <!-- 列表 -->
+    <scroll-view class="station-list" scroll-y enhanced show-scrollbar="{{false}}">
+
+      <!-- 空状态 -->
+      <view wx:if="{{stationList.length === 0}}" class="station-empty">
+        <view class="station-empty-icon">🔍</view>
+        <view class="station-empty-text">没找到匹配的驿站</view>
+        <view class="station-empty-sub">换个关键词试试</view>
+      </view>
+
+      <block wx:else>
+        <view wx:for="{{stationList}}"
+              wx:key="id"
+              class="station-item {{item._idx === stationIdx ? 'active' : ''}}"
+              data-idx="{{item._idx}}"
+              bindtap="pickStation">
+          <view class="station-item-left">
+            <view class="station-item-name">{{item.name}}</view>
+            <view class="station-item-addr">
+              <image class="i-xs" src="{{icons.map_pin_gray}}" mode="aspectFit" />
+              <text>{{item.addr}}</text>
+            </view>
+          </view>
+          <view wx:if="{{item._idx === stationIdx}}" class="station-item-check">
+            <image class="i-sm" src="{{icons.check_orange}}" mode="aspectFit" />
+          </view>
+        </view>
+      </block>
+
+    </scroll-view>
+  </view>
 </van-popup>
