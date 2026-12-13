@@ -353,26 +353,229 @@
 
 /* ---------- 输入行 ---------- */
 
+.address-card-title,
+.address-title-left {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.address-title-left {
+  justify-content: flex-start;
+}
+
+.address-book-link {
+  color: var(--color-primary);
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+/* 送达地址卡片：整块可点 */
+.address-block {
+  padding: 24rpx;
+  border-radius: 20rpx;
+  background: var(--bg-input);
+}
+
+.address-block-main {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.address-block-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.address-block-arrow {
+  width: 28rpx;
+  height: 28rpx;
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.address-block-sub {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 10rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.address-block-dot {
+  opacity: 0.6;
+}
+
+/* 空态：虚线占位 */
+.address-empty-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 40rpx 0;
+  border: 4rpx dashed var(--border-dark);
+  border-radius: 20rpx;
+  color: var(--text-tertiary);
+  font-size: 28rpx;
+}
+
+.address-empty-plus {
+  color: var(--color-primary);
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.address-empty-text {
+  font-weight: 500;
+}
+
+/* 送达地址半屏地址簿 */
+.addr-sheet {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.addr-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 34rpx 32rpx 22rpx;
+}
+
+.addr-sheet-title {
+  color: var(--text-primary);
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.addr-sheet-manage {
+  color: var(--color-primary);
+  font-size: 26rpx;
+}
+
+.addr-sheet-list {
+  flex: 1;
+  height: calc(62vh - 300rpx);
+  padding: 0 28rpx;
+  box-sizing: border-box;
+}
+
+.addr-item {
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+  border: 2rpx solid transparent;
+  border-radius: 20rpx;
+  background: var(--bg-input);
+}
+
+.addr-item.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg);
+}
+
+.addr-item-top {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.addr-item-address {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.addr-item-check {
+  width: 32rpx;
+  height: 32rpx;
+  flex-shrink: 0;
+}
+
+.addr-item-sub {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.addr-item-dot {
+  opacity: 0.6;
+}
+
+.addr-item-default {
+  padding: 2rpx 12rpx;
+  border-radius: 100rpx;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 20rpx;
+}
+
+.addr-item-label {
+  margin-left: auto;
+  padding: 2rpx 14rpx;
+  border-radius: 100rpx;
+  background: #fff;
+  color: var(--text-secondary);
+  font-size: 22rpx;
+}
+
+.addr-sheet-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  padding: 100rpx 0;
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+  text-align: center;
+}
+
+.addr-sheet-empty-sub {
+  font-size: 23rpx;
+  opacity: 0.75;
+}
+
+.addr-sheet-foot {
+  padding: 20rpx 28rpx calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.addr-add-btn {
+  color: var(--color-primary) !important;
+  background: var(--color-primary-bg) !important;
+  border-color: #c7d2fe !important;
+}
+
+.note-label-row {
+  padding: 22rpx 0 10rpx;
+}
+
+.note-label-row .label {
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+}
+
 .input-row {
   display: flex;
   align-items: center;
   padding: 18rpx 0;
   border-bottom: 2rpx solid var(--border-light);
 }
-.input-row:last-of-type { border-bottom: none; padding-bottom: 6rpx; }
 .input-row .label {
   width: 180rpx;
   color: var(--text-tertiary);
   font-size: 26rpx;
   flex-shrink: 0;
-}
-.input-row .value {
-  flex: 1;
-  font-size: 28rpx;
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
 .textarea-field {
   width: 100%;

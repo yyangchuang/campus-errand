@@ -29,6 +29,8 @@ mybatis-plus:
 wechat:
   appid: ${WECHAT_APPID:wx_your_appid_here}
   secret: ${WECHAT_SECRET:your_app_secret_here}
+  dispatch-template-id: ${WECHAT_DISPATCH_TEMPLATE_ID:your_dispatch_template_id}
+  user-status-template-id: ${WECHAT_USER_STATUS_TEMPLATE_ID:your_user_status_template_id}
 
 jwt:
   secret: ${JWT_SECRET:please_change_me_to_at_least_32_chars_long_secret_key}

@@ -1,0 +1,158 @@
+.address-page {
+  min-height: 100vh;
+  padding: 20rpx 0 calc(160rpx + env(safe-area-inset-bottom));
+}
+
+.select-tip {
+  margin: 0 28rpx 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  background: var(--color-primary-bg);
+  color: var(--color-primary-dark);
+  font-size: 24rpx;
+}
+
+.address-card {
+  margin: 0 28rpx 20rpx;
+  padding: 28rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  box-shadow: var(--shadow-sm);
+}
+
+.address-card-head,
+.address-contact,
+.address-actions,
+.action-right,
+.default-switch-row {
+  display: flex;
+  align-items: center;
+}
+
+.address-card-head,
+.address-actions,
+.default-switch-row {
+  justify-content: space-between;
+}
+
+.address-contact {
+  gap: 16rpx;
+  min-width: 0;
+}
+
+.contact-name {
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.contact-phone {
+  color: var(--text-tertiary);
+  font-size: 26rpx;
+}
+
+.address-label {
+  color: var(--text-tertiary) !important;
+}
+
+.address-detail {
+  margin: 20rpx 0 24rpx;
+  color: var(--text-secondary);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.address-actions {
+  padding-top: 20rpx;
+  border-top: 2rpx solid var(--border-light);
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.action-primary,
+.action-danger {
+  color: var(--color-primary);
+}
+
+.action-default {
+  color: var(--text-quaternary);
+}
+
+.action-right {
+  gap: 32rpx;
+}
+
+.action-danger {
+  color: var(--color-danger);
+}
+
+.address-add-wrap {
+  position: fixed;
+  left: 28rpx;
+  right: 28rpx;
+  bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.address-form-title {
+  padding: 36rpx 32rpx 20rpx;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.address-form-scroll {
+  max-height: 72vh;
+  padding: 0 32rpx;
+  box-sizing: border-box;
+}
+
+.form-field {
+  margin-bottom: 20rpx;
+  padding: 20rpx 24rpx;
+  border: 2rpx solid var(--border-default);
+  border-radius: 16rpx;
+  background: var(--bg-input);
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  min-height: 48rpx;
+  color: var(--text-primary);
+  font-size: 28rpx;
+}
+
+.label-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.label-chip {
+  padding: 8rpx 24rpx;
+  border: 2rpx solid var(--border-default);
+  border-radius: 999rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.label-chip.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+}
+
+.default-switch-row {
+  padding: 12rpx 4rpx 28rpx;
+  font-size: 28rpx;
+}
+
+.form-submit {
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}

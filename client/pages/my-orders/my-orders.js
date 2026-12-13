@@ -2,8 +2,8 @@ const { ICONS } = require("../../utils/icons.js");
 const api = require('../../utils/api.js');
 
 const STATUS_MAP = {
-  pending: { label: '已发布', tagType: 'primary', tagPlain: false },
-  accepted: { label: '已接单', tagType: 'primary', tagPlain: true },
+  pending: { label: '待派单', tagType: 'primary', tagPlain: false },
+  accepted: { label: '已派单', tagType: 'primary', tagPlain: true },
   delivering: { label: '运送中', tagType: 'primary', tagPlain: true },
   delivered: { label: '已送达', tagType: 'success', tagPlain: false },
   completed: { label: '已完成', tagType: 'success', tagPlain: false },
@@ -20,14 +20,20 @@ Page({
     processingCount: 0,
     filterTabs: [
       { key: 'all', label: '全部' },
-      { key: 'pending', label: '待接单' },
-      { key: 'accepted', label: '已接单' },
-      { key: 'delivering', label: '运送中' },
+      { key: 'processing', label: '进行中' },
+      { key: 'delivered', label: '待签收' },
       { key: 'completed', label: '已完成' }
     ],
     filterStatus: 'all',
     filterActive: 0,
     loggedIn: false
+  },
+  onLoad(options) {
+    const status = options.status || 'all';
+    const idx = this.data.filterTabs.findIndex(t => t.key === status);
+    if (idx >= 0) {
+      this.setData({ filterStatus: status, filterActive: idx });
+    }
   },
   onShow() {
     const app = getApp();
@@ -40,8 +46,14 @@ Page({
       return;
     }
     const user = wx.getStorageSync('userInfo');
-    const roleLabel = user.role === 'runner' ? '我接的' : '我发的';
+    const roleLabel = user.role === 'runner' ? '我的任务' : user.role === 'admin' ? '订单管理' : '我发的';
     this.setData({ role: user.role, roleLabel });
+    const requestedFilter = wx.getStorageSync('myOrdersFilter');
+    if (requestedFilter) {
+      wx.removeStorageSync('myOrdersFilter');
+      const idx = this.data.filterTabs.findIndex(t => t.key === requestedFilter);
+      if (idx >= 0) this.setData({ filterStatus: requestedFilter, filterActive: idx });
+    }
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().refresh();
     }
@@ -75,6 +87,10 @@ Page({
           };
         })
         });
+        if (user.role === 'runner') {
+          getApp().globalData.runnerHasNewTasks = list.some(o => o.status === 'accepted');
+          if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().refresh();
+        }
         this.applyFilter();
       } catch (e) {
       console.error(e);
@@ -82,9 +98,12 @@ Page({
   },
   applyFilter() {
     const { orderList, filterStatus } = this.data;
-    const filtered = filterStatus === 'all'
-      ? orderList
-      : orderList.filter(o => o.status === filterStatus);
+    let filtered = orderList;
+    if (filterStatus === 'processing') {
+      filtered = orderList.filter(o => ['pending', 'accepted', 'delivering'].includes(o.status));
+    } else if (filterStatus !== 'all') {
+      filtered = orderList.filter(o => o.status === filterStatus);
+    }
     this.setData({ filteredList: filtered });
   },
   onTabChange(e) {

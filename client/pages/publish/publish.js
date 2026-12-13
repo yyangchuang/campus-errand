@@ -2,6 +2,12 @@ const store = require('../../utils/store.js');
 const api = require('../../utils/api.js');
 const { ICONS } = require('../../utils/icons.js');
 
+function maskPhone(phone) {
+  const value = String(phone || '');
+  if (/^1\d{10}$/.test(value)) return value.slice(0, 3) + '****' + value.slice(7);
+  return value;
+}
+
 Page({
   data: {
     icons: ICONS,
@@ -19,6 +25,13 @@ Page({
       { key: 'urgent', label: '急件/特殊', desc: '易碎/生鲜/文件', iconKey: 'flame_orange' }
     ],
     stationIdx: 0,
+    selectedAddressId: null,
+    contactName: '',
+    contactPhone: '',
+    addressLabel: '宿舍',
+    maskedPhone: '',
+    showAddressSheet: false,
+    addressBook: [],
     address: '',
     note: '',
     packages: [],
@@ -53,7 +66,8 @@ Page({
 
   onLoad() {
     const app = getApp();
-    const phone = app.globalData.currentUser ? app.globalData.currentUser.phone : '';
+    const currentUser = app.globalData.currentUser || {};
+    const phone = currentUser.phone || '';
     const tail = phone ? phone.replace(/.*(\d{4})$/, '$1') : '';
     const lastAddr = store.get('lastAddress', '');
 
@@ -132,6 +146,8 @@ Page({
       expressList: app.globalData.expressList,
       pricing: app.globalData.pricing,
       defaultTail: tail,
+      contactName: currentUser.nickname || '',
+      contactPhone: phone,
       address: lastAddr,
       etaDate: defaultDate,
       etaTime: defaultTime,
@@ -169,6 +185,80 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().refresh();
     }
+    const selected = wx.getStorageSync('publishSelectedAddress');
+    if (selected && !selected.manual) {
+      wx.removeStorageSync('publishSelectedAddress');
+      this.applyAddress(selected);
+    } else if (!this.data.selectedAddressId && getApp().isLoggedIn()) {
+      this.loadDefaultAddress();
+    }
+  },
+
+  async loadDefaultAddress() {
+    try {
+      const addresses = await api.getAddresses();
+      if (this.data.selectedAddressId || !addresses || !addresses.length) return;
+      const address = addresses.find(item => item.isDefault) || addresses[0];
+      this.applyAddress(address);
+    } catch (e) {
+      console.error(e);
+    }
+  },
+
+  applyAddress(address) {
+    this.setData({
+      selectedAddressId: address.id,
+      contactName: address.contactName,
+      contactPhone: address.phone,
+      maskedPhone: maskPhone(address.phone),
+      addressLabel: address.label || '其他',
+      address: address.address
+    });
+  },
+
+  async loadAddressBook() {
+    try {
+      const addresses = await api.getAddresses();
+      const addressBook = (addresses || []).map(item => ({
+        ...item,
+        maskedPhone: maskPhone(item.phone)
+      }));
+      this.setData({ addressBook });
+      return addressBook;
+    } catch (e) {
+      console.error(e);
+      return [];
+    }
+  },
+
+  openAddressSheet() {
+    if (!getApp().requireLogin()) return;
+    this.setData({ showAddressSheet: true, addressBook: [] });
+    this.loadAddressBook();
+  },
+
+  closeAddressSheet() {
+    this.setData({ showAddressSheet: false });
+  },
+
+  pickAddressFromSheet(e) {
+    const id = String(e.currentTarget.dataset.id);
+    const address = this.data.addressBook.find(item => String(item.id) === id);
+    if (!address) return;
+    this.applyAddress(address);
+    this.setData({ showAddressSheet: false });
+  },
+
+  goAddressManage() {
+    if (!getApp().requireLogin()) return;
+    this.setData({ showAddressSheet: false });
+    wx.navigateTo({ url: '/pages/addresses/addresses' });
+  },
+
+  goAddressSelect() {
+    if (!getApp().requireLogin()) return;
+    this.setData({ showAddressSheet: false });
+    wx.navigateTo({ url: '/pages/addresses/addresses?select=1' });
   },
 
   dismissBanner() {
@@ -255,7 +345,6 @@ Page({
     });
   },
 
-  onAddressInput(e) { this.setData({ address: e.detail.value }); },
   onNoteInput(e) { this.setData({ note: e.detail.value }); },
 
   showAddSheet() {
@@ -351,14 +440,16 @@ Page({
     const app = getApp();
     if (!app.requireLogin()) return;
 
-    const { stationIdx, stations, packages, address, note, totalPrice } = this.data;
+    const { packages, contactName, contactPhone, address } = this.data;
     if (packages.length === 0) { wx.showToast({ title: '请至少添加一个快递', icon: 'none' }); return; }
-    if (!address) { wx.showToast({ title: '请填写送达地址', icon: 'none' }); return; }
+    if (!address.trim()) { wx.showToast({ title: '请选择送达地址', icon: 'none' }); return; }
+    if (!contactName.trim()) { wx.showToast({ title: '地址缺少联系人', icon: 'none' }); return; }
+    if (!/^1\d{10}$/.test(contactPhone.trim())) { wx.showToast({ title: '地址缺少有效手机号', icon: 'none' }); return; }
 
     const that = this;
     wx.showModal({
       title: '确认支付 ¥' + totalPrice,
-      content: '发单需先付款，跑腿员接单后开始取件',
+      content: '发单需先付款，管理员派单后由跑腿员取件',
       confirmText: '确认支付',
       success: (r) => {
         if (!r.confirm) return;
@@ -368,7 +459,7 @@ Page({
   },
 
   async doCreateOrder() {
-    const { stationIdx, stations, packages, address, note, totalPrice } = this.data;
+    const { stationIdx, stations, packages, address, note, totalPrice, contactName, contactPhone, addressLabel } = this.data;
     store.set('lastAddress', address);
     const station = stations[stationIdx];
 
@@ -376,6 +467,10 @@ Page({
       stationId: station.id,
       stationName: station.name,
       stationAddr: station.addr || '',
+      addressId: this.data.selectedAddressId,
+      contactName,
+      contactPhone,
+      addressLabel,
       address,
       note: note || '',
       total: totalPrice,
@@ -398,7 +493,16 @@ Page({
       wx.hideLoading();
       wx.showToast({ title: '发布成功！', icon: 'success' });
       setTimeout(() => {
-        this.setData({ packages: [], address: '', note: '', totalPrice: 0, pkgCount: 0 });
+        this.setData({
+          packages: [],
+          address: '',
+          addressLabel: '宿舍',
+          selectedAddressId: null,
+          maskedPhone: '',
+          note: '',
+          totalPrice: 0,
+          pkgCount: 0
+        });
         wx.switchTab({ url: '/pages/my-orders/my-orders' });
       }, 800);
     } catch (e) {

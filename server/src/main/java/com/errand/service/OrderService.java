@@ -1,6 +1,7 @@
 package com.errand.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.errand.common.BizException;
 import com.errand.dto.req.CreateOrderReq;
 import com.errand.entity.*;
@@ -23,6 +24,10 @@ public class OrderService {
     @Autowired private OrderTimelineMapper timelineMapper;
     @Autowired private UserMapper userMapper;
     @Autowired private StationMapper stationMapper;
+    @Autowired private AddressService addressService;
+    @Autowired private NotificationService notificationService;
+    @Autowired private WechatSubscribeService wechatSubscribeService;
+    @Autowired private RatingService ratingService;
 
     @Transactional
     public Order create(Long userId, CreateOrderReq req) {
@@ -37,16 +42,30 @@ public class OrderService {
             if (s != null && s.getAddr() != null) addr = s.getAddr();
         }
         o.setStationAddr(addr);
-        o.setAddress(req.getAddress());
+        UserAddress address = req.getAddressId() != null ? addressService.getOwned(req.getAddressId(), userId) : null;
+        if (address != null) {
+            o.setAddressId(address.getId());
+            o.setContactName(address.getContactName());
+            o.setContactPhone(address.getPhone());
+            o.setAddressLabel(address.getLabel());
+            o.setAddress(address.getAddress());
+        } else {
+            if (!req.getContactPhone().trim().matches("^1\\d{10}$")) throw new BizException(400, "请填写正确的手机号");
+            o.setContactName(req.getContactName().trim());
+            o.setContactPhone(req.getContactPhone().trim());
+            o.setAddressLabel(req.getAddressLabel() == null || req.getAddressLabel().isBlank() ? "其他" : req.getAddressLabel().trim());
+            o.setAddress(req.getAddress().trim());
+        }
         o.setNote(req.getNote());
         o.setTotal(req.getTotal());
         o.setStatus("pending");
-        o.setTakeMode("grab");
+        o.setTakeMode("assign");
         o.setPaid(true);
         o.setPaidAt(LocalDateTime.now());
         o.setPayMethod("wechat");
         o.setRefunded(false);
         orderMapper.insert(o);
+        if (address != null) addressService.markUsed(address.getId(), userId);
 
         for (CreateOrderReq.PackageItem p : req.getPackages()) {
             ExpressPackage pkg = new ExpressPackage();
@@ -68,7 +87,21 @@ public class OrderService {
         return orderMapper.selectList(
             new LambdaQueryWrapper<Order>()
                 .eq(Order::getStatus, "pending")
-                .orderByDesc(Order::getCreatedAt)
+                .orderByDesc(Order::getUpdatedAt)
+        );
+    }
+
+    public List<Order> getAll() {
+        return orderMapper.selectList(
+            new LambdaQueryWrapper<Order>().orderByDesc(Order::getCreatedAt)
+        );
+    }
+
+    public List<User> getRunners() {
+        return userMapper.selectList(
+            new LambdaQueryWrapper<User>()
+                .eq(User::getRole, "runner")
+                .orderByAsc(User::getId)
         );
     }
 
@@ -88,13 +121,25 @@ public class OrderService {
         );
     }
 
-    public Map<String, Object> getDetail(String orderId) {
+    public Map<String, Object> getDetail(String orderId, Long viewerId, String viewerRole) {
         Order o = orderMapper.selectById(orderId);
         if (o == null) throw new BizException(404, "订单不存在");
+
+        boolean isAdmin = "admin".equals(viewerRole);
+        boolean isPublisher = Objects.equals(o.getUserId(), viewerId);
+        boolean isAssignedRunner = "runner".equals(viewerRole) && Objects.equals(o.getRunnerId(), viewerId);
+        if (!isAdmin && !isPublisher && !isAssignedRunner) throw new BizException(403, "无权查看该订单");
 
         List<ExpressPackage> packages = expressPackageMapper.selectList(
             new LambdaQueryWrapper<ExpressPackage>().eq(ExpressPackage::getOrderId, orderId)
         );
+        if (!isAdmin && !isAssignedRunner) {
+            for (ExpressPackage pkg : packages) {
+                pkg.setCode(null);
+                pkg.setTail(null);
+            }
+        }
+
         List<OrderTimeline> timeline = timelineMapper.selectList(
             new LambdaQueryWrapper<OrderTimeline>()
                 .eq(OrderTimeline::getOrderId, orderId)
@@ -105,24 +150,74 @@ public class OrderService {
         result.put("order", o);
         result.put("packages", packages);
         result.put("timeline", timeline);
+        result.put("rating", ratingService.getByOrder(orderId));
 
+        User publisher = userMapper.selectById(o.getUserId());
+        if (publisher != null) {
+            result.put("publisherName", publisher.getNickname());
+            result.put("publisherPhone", publisher.getPhone());
+        }
         if (o.getRunnerId() != null) {
             User runner = userMapper.selectById(o.getRunnerId());
-            if (runner != null) result.put("runnerName", runner.getNickname());
+            if (runner != null) {
+                result.put("runnerName", runner.getNickname());
+                result.put("runnerPhone", runner.getPhone());
+                result.put("runnerRating", runner.getRating());
+                result.put("runnerRatingCount", runner.getRatingCount());
+            }
         }
         return result;
     }
 
     @Transactional
-    public void accept(String orderId, Long runnerId) {
+    public void assign(String orderId, Long runnerId, Long adminId) {
+        User admin = userMapper.selectById(adminId);
+        if (admin == null || !"admin".equals(admin.getRole())) throw new BizException(403, "仅管理员可派单");
+        User runner = userMapper.selectById(runnerId);
+        if (runner == null || !"runner".equals(runner.getRole())) throw new BizException(400, "跑腿员不存在或不可用");
+
         Order o = orderMapper.selectById(orderId);
         if (o == null) throw new BizException(404, "订单不存在");
-        if (!"pending".equals(o.getStatus())) throw new BizException(400, "订单已被接单");
+        if (!"pending".equals(o.getStatus())) throw new BizException(400, "仅待派单订单可派单");
+
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+            .eq(Order::getId, orderId)
+            .eq(Order::getStatus, "pending")
+            .set(Order::getStatus, "accepted")
+            .set(Order::getRunnerId, runnerId)
+            .set(Order::getTakeMode, "assign"));
+        if (updated == 0) throw new BizException(409, "订单状态已变化，请刷新后重试");
 
         o.setStatus("accepted");
         o.setRunnerId(runnerId);
-        orderMapper.updateById(o);
-        addTimeline(orderId, "accepted", "跑腿员已接单");
+        o.setTakeMode("assign");
+        addTimeline(orderId, "accepted", "管理员 " + admin.getNickname() + " 派单给 " + runner.getNickname());
+        notificationService.notifyOrderUser(o, "accepted", "订单已派单", "跑腿员 " + runner.getNickname() + " 将尽快取件");
+        wechatSubscribeService.sendDispatchMessage(runner, o);
+    }
+
+    @Transactional
+    public void returnOrder(String orderId, Long runnerId) {
+        Order o = orderMapper.selectById(orderId);
+        if (o == null) throw new BizException(404, "订单不存在");
+        if (!"accepted".equals(o.getStatus())) throw new BizException(400, "仅已派单且未取件的订单可退单");
+        if (!Objects.equals(runnerId, o.getRunnerId())) throw new BizException(403, "仅本单跑腿员可退单");
+
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+            .eq(Order::getId, orderId)
+            .eq(Order::getStatus, "accepted")
+            .eq(Order::getRunnerId, runnerId)
+            .set(Order::getStatus, "pending")
+            .set(Order::getRunnerId, null)
+            .set(Order::getTakeMode, "assign"));
+        if (updated == 0) throw new BizException(409, "订单状态已变化，请刷新后重试");
+
+        User runner = userMapper.selectById(runnerId);
+        String runnerName = runner != null ? runner.getNickname() : "跑腿员";
+        o.setStatus("pending");
+        o.setRunnerId(null);
+        addTimeline(orderId, "returned", "跑腿员 " + runnerName + " 已退单，订单退回待派单池");
+        notificationService.notifyOrderUser(o, "returned", "订单等待重新派单", "原跑腿员已退单，管理员会重新安排");
     }
 
     @Transactional
@@ -132,9 +227,15 @@ public class OrderService {
         if (!"accepted".equals(o.getStatus())) throw new BizException(400, "状态不允许");
         if (!runnerId.equals(o.getRunnerId())) throw new BizException(403, "无权操作");
 
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+            .eq(Order::getId, orderId)
+            .eq(Order::getStatus, "accepted")
+            .eq(Order::getRunnerId, runnerId)
+            .set(Order::getStatus, "delivering"));
+        if (updated == 0) throw new BizException(409, "订单状态已变化，请刷新后重试");
         o.setStatus("delivering");
-        orderMapper.updateById(o);
         addTimeline(orderId, "delivering", "跑腿员已取件，开始运送");
+        notificationService.notifyOrderUser(o, "delivering", "包裹已取件", "跑腿员正在送往你的送达地址");
     }
 
     @Transactional
@@ -144,11 +245,17 @@ public class OrderService {
         if (!"delivering".equals(o.getStatus())) throw new BizException(400, "状态不允许");
         if (!runnerId.equals(o.getRunnerId())) throw new BizException(403, "无权操作");
 
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+            .eq(Order::getId, orderId)
+            .eq(Order::getStatus, "delivering")
+            .eq(Order::getRunnerId, runnerId)
+            .set(Order::getStatus, "delivered")
+            .set(Order::getDeliveryProof, proof)
+            .set(Order::getDeliveredAt, LocalDateTime.now()));
+        if (updated == 0) throw new BizException(409, "订单状态已变化，请勿重复送达");
         o.setStatus("delivered");
-        o.setDeliveryProof(proof);
-        o.setDeliveredAt(LocalDateTime.now());
-        orderMapper.updateById(o);
         addTimeline(orderId, "delivered", "跑腿员已送达");
+        notificationService.notifyOrderUser(o, "delivered", "订单已送达", "请检查包裹，确认无误后签收");
     }
 
     @Transactional
@@ -158,28 +265,42 @@ public class OrderService {
         if (!"delivered".equals(o.getStatus())) throw new BizException(400, "状态不允许");
         if (!userId.equals(o.getUserId())) throw new BizException(403, "无权操作");
 
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+            .eq(Order::getId, orderId)
+            .eq(Order::getStatus, "delivered")
+            .set(Order::getStatus, "completed"));
+        if (updated == 0) throw new BizException(409, "订单状态已变化，请勿重复签收");
         o.setStatus("completed");
-        orderMapper.updateById(o);
         addTimeline(orderId, "completed", "发单用户已确认签收");
+        notificationService.notifyOrderUser(o, "completed", "订单已完成", "感谢使用校园跑腿，欢迎评价本次服务");
     }
 
     @Transactional
     public void cancel(String orderId, Long userId, String role) {
         Order o = orderMapper.selectById(orderId);
         if (o == null) throw new BizException(404, "订单不存在");
-        if ("completed".equals(o.getStatus()) || "cancelled".equals(o.getStatus()))
-            throw new BizException(400, "订单已结束");
+        if (!"pending".equals(o.getStatus()) && !"accepted".equals(o.getStatus()))
+            throw new BizException(400, "取件后订单不可取消");
 
-        boolean canCancel = userId.equals(o.getUserId()) || "admin".equals(role);
+        boolean isAdmin = "admin".equals(role);
+        boolean canCancel = userId.equals(o.getUserId()) || isAdmin;
         if (!canCancel) throw new BizException(403, "无权取消");
 
-        o.setStatus("cancelled");
-        if (o.getPaid() != null && o.getPaid()) {
-            o.setRefunded(true);
-            o.setRefundAt(LocalDateTime.now());
+        boolean shouldRefund = Boolean.TRUE.equals(o.getPaid()) && !Boolean.TRUE.equals(o.getRefunded());
+        LambdaUpdateWrapper<Order> update = new LambdaUpdateWrapper<Order>()
+            .eq(Order::getId, orderId)
+            .in(Order::getStatus, "pending", "accepted")
+            .set(Order::getStatus, "cancelled");
+        if (shouldRefund) {
+            update.set(Order::getRefunded, true).set(Order::getRefundAt, LocalDateTime.now());
         }
-        orderMapper.updateById(o);
-        addTimeline(orderId, "cancelled", "订单已取消" + (o.getRefunded() ? "，已退款" : ""));
+        int updated = orderMapper.update(null, update);
+        if (updated == 0) throw new BizException(409, "订单状态已变化，请刷新后重试");
+        o.setStatus("cancelled");
+        o.setRefunded(shouldRefund);
+        String operator = isAdmin ? "管理员" : "发单人";
+        addTimeline(orderId, "cancelled", operator + "已取消订单" + (shouldRefund ? "，已全额退款" : ""));
+        notificationService.notifyOrderUser(o, "cancelled", shouldRefund ? "订单已取消，退款已发起" : "订单已取消", shouldRefund ? "已付款金额将按原支付渠道退回" : "订单已关闭");
     }
 
     public Map<String, Object> getIncome(Long runnerId, String period) {

@@ -1,0 +1,31 @@
+<view class="feedback-page">
+  <view class="feedback-tabs">
+    <view class="feedback-tab {{type === 'help' ? 'active' : ''}}" data-type="help" bindtap="switchType">异常求助</view>
+    <view class="feedback-tab {{type === 'feedback' ? 'active' : ''}}" data-type="feedback" bindtap="switchType">意见反馈</view>
+  </view>
+
+  <view class="feedback-form-card">
+    <view class="feedback-title">{{type === 'help' ? '遇到了什么问题？' : '告诉我们你的建议'}}</view>
+    <view class="feedback-subtitle">{{type === 'help' ? '管理员会核实订单情况并回复处理结果' : '你的建议会用于改进校园跑腿服务'}}</view>
+    <view wx:if="{{orderId}}" class="related-order">关联订单：{{orderId}}</view>
+    <textarea class="feedback-content" value="{{content}}" bindinput="onContentInput" maxlength="1000" placeholder="{{type === 'help' ? '请描述异常情况、发生时间和期望处理方式' : '请填写你的意见或建议'}}"></textarea>
+    <view class="word-count">{{content.length}}/1000</view>
+    <input class="contact-input" value="{{contact}}" bindinput="onContactInput" placeholder="联系方式（选填，便于进一步核实）" />
+    <button class="btn-primary" disabled="{{submitting}}" bindtap="submit">{{submitting ? '提交中...' : '提交'}}</button>
+  </view>
+
+  <view class="history-title">我的提交记录</view>
+  <van-empty wx:if="{{!history.length}}" description="暂无提交记录" />
+  <view wx:for="{{history}}" wx:key="id" class="history-card">
+    <view class="history-head">
+      <view class="history-type">{{item.typeLabel}}<text wx:if="{{item.orderId}}"> · {{item.orderId}}</text></view>
+      <van-tag type="{{item.status === 'resolved' ? 'success' : 'warning'}}" round>{{item.statusLabel}}</van-tag>
+    </view>
+    <view class="history-content">{{item.content}}</view>
+    <view wx:if="{{item.reply}}" class="admin-reply">
+      <view class="reply-label">管理员回复</view>
+      <view>{{item.reply}}</view>
+    </view>
+    <view class="history-time">{{item.timeLabel}}</view>
+  </view>
+</view>

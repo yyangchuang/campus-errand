@@ -82,6 +82,42 @@ module.exports = {
     return request('GET', '/stations');
   },
 
+  getAddresses() {
+    return request('GET', '/addresses');
+  },
+
+  createAddress(address) {
+    return request('POST', '/addresses', address);
+  },
+
+  updateAddress(id, address) {
+    return request('PUT', '/addresses/' + id, address);
+  },
+
+  deleteAddress(id) {
+    return request('DELETE', '/addresses/' + id);
+  },
+
+  setDefaultAddress(id) {
+    return request('POST', '/addresses/' + id + '/default');
+  },
+
+  createFeedback(feedback) {
+    return request('POST', '/feedback', feedback);
+  },
+
+  getMyFeedback() {
+    return request('GET', '/feedback/mine');
+  },
+
+  getAdminFeedback() {
+    return request('GET', '/feedback/admin');
+  },
+
+  replyFeedback(id, reply) {
+    return request('POST', '/feedback/' + id + '/reply', { reply });
+  },
+
   createOrder(order) {
     return request('POST', '/orders', order);
   },
@@ -94,12 +130,44 @@ module.exports = {
     return request('GET', '/orders/mine?role=' + role);
   },
 
+  getNotifications() {
+    return request('GET', '/notifications');
+  },
+
+  getUnreadNotificationCount() {
+    return request('GET', '/notifications/unread-count');
+  },
+
+  getUserSubscribeConfig() {
+    return request('GET', '/notifications/subscribe-config');
+  },
+
+  markNotificationRead(id) {
+    return request('POST', '/notifications/' + id + '/read');
+  },
+
+  markAllNotificationsRead() {
+    return request('POST', '/notifications/read-all');
+  },
+
   getOrder(id) {
     return request('GET', '/orders/' + id);
   },
 
-  acceptOrder(id) {
-    return request('POST', '/orders/' + id + '/accept');
+  assignOrder(id, runnerId) {
+    return request('POST', '/orders/' + id + '/assign', { runnerId });
+  },
+
+  returnOrder(id) {
+    return request('POST', '/orders/' + id + '/return');
+  },
+
+  getRunners() {
+    return request('GET', '/runner/available');
+  },
+
+  getSubscribeConfig() {
+    return request('GET', '/runner/subscribe-config');
   },
 
   pickupOrder(id) {
@@ -112,6 +180,10 @@ module.exports = {
 
   confirmOrder(id) {
     return request('POST', '/orders/' + id + '/confirm');
+  },
+
+  rateOrder(id, score, content) {
+    return request('POST', '/orders/' + id + '/rating', { score, content });
   },
 
   cancelOrder(id) {

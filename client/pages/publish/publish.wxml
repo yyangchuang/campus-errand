@@ -60,17 +60,35 @@
     </view>
   </view>
 
-  <!-- 送达信息 -->
-  <view class="card">
-    <view class="card-title">
-      <image class="icon" src="{{icons.home_orange}}" mode="aspectFit" />
-      <text>送达信息</text>
-    </view>
-    <view class="input-row">
-      <text class="label">送达地址</text>
-      <input class="value" placeholder="如：3号宿舍楼 512室" placeholder-style="color:#d1d5db" value="{{address}}" bindinput="onAddressInput" />
+  <!-- 送达地址：整块是入口，点击打开半屏地址簿 -->
+  <view class="card address-card">
+    <view class="card-title address-card-title">
+      <view class="address-title-left">
+        <image class="icon" src="{{icons.home_orange}}" mode="aspectFit" />
+        <text>送达信息</text>
+      </view>
+      <view class="address-book-link" bindtap="goAddressManage">地址簿 ›</view>
     </view>
 
+    <view wx:if="{{address}}" class="address-block" bindtap="openAddressSheet">
+      <view class="address-block-main">
+        <text class="address-block-text">{{address}}</text>
+        <image class="address-block-arrow" src="{{icons.chevron_gray}}" mode="aspectFit" />
+      </view>
+      <view class="address-block-sub">
+        <text>{{contactName}}</text>
+        <text class="address-block-dot">·</text>
+        <text>{{maskedPhone}}</text>
+      </view>
+    </view>
+    <view wx:else class="address-empty-block" bindtap="openAddressSheet">
+      <text class="address-empty-plus">＋</text>
+      <text class="address-empty-text">添加送达地址</text>
+    </view>
+  </view>
+
+  <!-- 送达时间与备注 -->
+  <view class="card">
     <view class="input-row eta-input-row" bindtap="showEtaSheet">
       <text class="label">送达时间</text>
       <view class="eta-trigger-value">
@@ -79,7 +97,7 @@
       </view>
     </view>
 
-    <view class="input-row">
+    <view class="note-label-row">
       <text class="label">备注（可选）</text>
     </view>
     <textarea class="textarea-field" placeholder="如：到了打电话，大件帮忙抬一下" placeholder-style="color:#d1d5db" value="{{note}}" bindinput="onNoteInput"></textarea>
@@ -105,6 +123,46 @@
     <van-button type="primary" round block class="flex-1" bindtap="submitOrder">立即发布</van-button>
   </view>
 </view>
+
+<!-- 送达地址半屏地址簿 -->
+<van-popup show="{{showAddressSheet}}" position="bottom" round closeable
+           custom-style="height: 62vh;"
+           bind:close="closeAddressSheet">
+  <view class="addr-sheet">
+    <view class="addr-sheet-head">
+      <text class="addr-sheet-title">选择送达地址</text>
+      <text class="addr-sheet-manage" bindtap="goAddressManage">管理地址</text>
+    </view>
+
+    <scroll-view class="addr-sheet-list" scroll-y enhanced show-scrollbar="{{false}}">
+      <view wx:if="{{addressBook.length === 0}}" class="addr-sheet-empty">
+        <text>还没有常用地址</text>
+        <text class="addr-sheet-empty-sub">添加后发单可一键复用</text>
+      </view>
+
+      <view wx:for="{{addressBook}}" wx:key="id"
+            class="addr-item {{item.id === selectedAddressId ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="pickAddressFromSheet">
+        <view class="addr-item-top">
+          <text class="addr-item-address">{{item.address}}</text>
+          <image wx:if="{{item.id === selectedAddressId}}" class="addr-item-check" src="{{icons.check_orange}}" mode="aspectFit" />
+        </view>
+        <view class="addr-item-sub">
+          <text wx:if="{{item.isDefault}}" class="addr-item-default">默认</text>
+          <text>{{item.contactName}}</text>
+          <text class="addr-item-dot">·</text>
+          <text>{{item.maskedPhone}}</text>
+          <text wx:if="{{item.label}}" class="addr-item-label">{{item.label}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="addr-sheet-foot">
+      <van-button round block custom-class="addr-add-btn" bindtap="goAddressSelect">＋ 新增送达地址</van-button>
+    </view>
+  </view>
+</van-popup>
 
 <!-- 添加快递弹层 -->
 <van-popup show="{{showSheet}}" position="bottom" round closeable bind:close="closeSheet">

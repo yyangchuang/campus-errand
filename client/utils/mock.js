@@ -14,7 +14,7 @@ function seed() {
   const orders = [
     {
       id: 'E202610081530001', userId: 'user_001', runnerId: null,
-      takeMode: 'grab', assignTo: null,
+      takeMode: 'assign', assignTo: null,
       stationId: 'cainiao_e', stationName: '菜鸟驿站（东门店）', stationAddr: '东门体育馆旁',
       packages: [
         { express: '圆通', code: '7-2-8862', tail: '8888', ptype: 'small', price: 3, name: '衣服·手机壳' },
@@ -31,7 +31,7 @@ function seed() {
     {
       id: 'E202610081535002', userId: 'user_001', runnerId: 'runner_001',
       runnerName: '跑腿小哥A',
-      takeMode: 'grab', assignTo: null,
+      takeMode: 'assign', assignTo: null,
       stationId: 'sf', stationName: '顺丰速运站', stationAddr: '南门外50米',
       packages: [
         { express: '顺丰', code: 'SF-3382', tail: '8888', ptype: 'mid', price: 5, name: '文件急件' }
@@ -48,7 +48,7 @@ function seed() {
     {
       id: 'E202610081430003', userId: 'user_001', runnerId: 'runner_001',
       runnerName: '跑腿小哥A',
-      takeMode: 'grab', assignTo: null,
+      takeMode: 'assign', assignTo: null,
       stationId: 'jd', stationName: '京东快递站', stationAddr: '后勤服务中心',
       packages: [
         { express: '京东', code: 'JD-8801', tail: '8888', ptype: 'big', price: 10, name: '大件·行李箱' }
@@ -66,7 +66,7 @@ function seed() {
     {
       id: 'E202610081300004', userId: 'user_001', runnerId: 'runner_001',
       runnerName: '跑腿小哥A',
-      takeMode: 'grab', assignTo: null,
+      takeMode: 'assign', assignTo: null,
       stationId: 'cainiao_w', stationName: '菜鸟驿站（西门店）', stationAddr: '西门商业街',
       packages: [
         { express: '中通', code: 'ZT-6677', tail: '8888', ptype: 'small', price: 3, name: '零食大礼包' }
@@ -85,7 +85,7 @@ function seed() {
     {
       id: 'E202610071800006', userId: 'user_001', runnerId: 'runner_001',
       runnerName: '跑腿小哥A',
-      takeMode: 'grab', assignTo: null,
+      takeMode: 'assign', assignTo: null,
       stationId: 'jd', stationName: '京东快递站', stationAddr: '后勤服务中心',
       packages: [
         { express: '京东', code: 'JD-7788', tail: '8888', ptype: 'big', price: 10, name: '行李箱' }
@@ -104,7 +104,7 @@ function seed() {
     },
     {
       id: 'E202610080900007', userId: 'user_002', runnerId: null,
-      takeMode: 'grab', assignTo: null,
+      takeMode: 'assign', assignTo: null,
       stationId: 'cainiao_w', stationName: '菜鸟驿站（西门店）', stationAddr: '西门商业街',
       packages: [
         { express: '中通', code: 'ZT-9900', tail: '4444', ptype: 'small', price: 3, name: '耳机' },

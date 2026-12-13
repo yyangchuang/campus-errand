@@ -6,8 +6,7 @@
     <view class="hero-top">
       <text class="hero-status">{{order.statusLabel}}</text>
       <view class="hero-tags">
-        <van-tag wx:if="{{order.takeMode === 'assign'}}" plain round custom-class="hero-tag">派单</van-tag>
-        <van-tag wx:if="{{order.packages[0].ptype === 'urgent'}}" plain round custom-class="hero-tag">急件</van-tag>
+        <van-tag wx:if="{{isUrgent}}" plain round custom-class="hero-tag">急件</van-tag>
       </view>
     </view>
 
@@ -25,9 +24,21 @@
         <view class="hr-dot hr-dot-green"></view>
         <view class="hr-body">
           <text class="hr-main">{{order.address}}</text>
+          <text class="hr-sub">{{order.contactName || order.publisherName || '联系人'}} · {{order.contactPhone || order.publisherPhone || '未留手机号'}}{{order.addressLabel ? ' · ' + order.addressLabel : ''}}</text>
           <text class="hr-sub">送达 · {{order.note || '无特殊要求'}}</text>
         </view>
       </view>
+    </view>
+
+    <!-- 路线 ETA 摘要 -->
+    <view wx:if="{{showEta}}" class="hero-eta">
+      <text class="hero-eta-label">{{isDelivered ? '实际送达' : (isUrgent ? '急件优先' : '预计送达')}}</text>
+      <text class="hero-eta-time">{{etaText}}</text>
+    </view>
+
+    <view wx:if="{{order.status === 'pending'}}" class="hero-wait">
+      <text>等待管理员派单</text>
+      <text>已等待 {{waitText}}</text>
     </view>
 
     <!-- 底部：订单号 + 价格 -->
@@ -36,14 +47,15 @@
       <text class="hero-price">¥{{order.total}}</text>
     </view>
 
-    <!-- 跑腿员胶囊（有接单才显示） -->
-    <view wx:if="{{runner}}" class="hero-runner">
+    <!-- 跑腿员胶囊（有接单才显示；跑腿员视角不显示自己，联系发件人走下方联系卡） -->
+    <view wx:if="{{runner && role !== 'runner'}}" class="hero-runner">
       <view class="hr-avatar">
         <image class="i-md" src="{{icons.runner_orange}}" mode="aspectFit" />
       </view>
       <view class="hr-info">
         <text class="hr-label">跑腿员</text>
         <text class="hr-name">{{runner.nickname}}</text>
+        <text wx:if="{{runner.ratingText}}" class="hr-rating">{{runner.ratingText}}</text>
       </view>
       <view class="hr-call" catchtap="callRunner">
         <image class="i-sm" src="{{icons.phone_orange}}" mode="aspectFit" />
@@ -52,17 +64,20 @@
     </view>
   </view>
 
-  <!-- ========== ETA 独立卡（不浮不叠） ========== -->
-  <view wx:if="{{showEta}}" class="eta-card {{isUrgent ? 'eta-urgent' : ''}}">
-    <view class="eta-icon-wrap">
-      <image class="i-lg" src="{{icons.bike_orange}}" mode="aspectFit" />
+  <!-- 取件码（独立卡片，仅跑腿员可见；与清单折叠状态解耦） -->
+  <view wx:if="{{showPkgCode}}" class="card code-card">
+    <view class="code-card-head">
+      <text class="code-card-title">取件码</text>
+      <text class="code-card-tip">凭码 + 尾号到驿站取件</text>
     </view>
-    <view class="eta-body">
-      <view class="eta-title">
-        <text>{{isDelivered ? '实际送达' : (isUrgent ? '急件优先配送' : '预计送达')}}</text>
+    <view class="code-item" wx:for="{{order.packages}}" wx:for-item="pkg" wx:key="index">
+      <view class="code-left">
+        <view class="code-exp">{{pkg.express}}</view>
+        <text class="code-value">{{pkg.code}}</text>
       </view>
-      <view class="eta-time-big">
-        <text>{{etaText}}</text>
+      <view class="code-right">
+        <text class="code-tail-label">尾号</text>
+        <text class="code-tail-value">{{pkg.tail}}</text>
       </view>
     </view>
   </view>
@@ -72,7 +87,7 @@
     <view class="card-title card-title-clickable" bindtap="togglePkg">
       <view class="card-title-left">
         <image class="icon" src="{{icons.package_orange}}" mode="aspectFit" />
-        <text>要取的快递（{{order.packages.length}}个）</text>
+        <text>快递明细（{{order.packages.length}}件）</text>
       </view>
       <view class="pkg-chevron {{pkgExpanded ? 'pkg-chevron-open' : ''}}">
         <image class="i-sm" src="{{icons.chevron_gray}}" mode="aspectFit" />
@@ -80,12 +95,14 @@
     </view>
     <block wx:if="{{pkgExpanded}}">
       <view wx:for="{{order.packages}}" wx:key="index" class="pkg-row">
-        <view class="pkg-left">
-          <view class="tag {{item.ptype === 'big' ? 'tag-danger' : item.ptype === 'urgent' ? 'tag-warning' : (item.ptype === 'mid' ? 'tag-primary' : 'tag-gray')}}">
-            {{item.ptype === 'small' ? '小' : item.ptype === 'mid' ? '中' : item.ptype === 'big' ? '大' : '急'}}
+        <view class="pkg-content">
+          <view class="pkg-head">
+            <text class="pkg-express">{{item.express}}</text>
+            <view class="tag {{item.ptype === 'big' ? 'tag-danger' : item.ptype === 'urgent' ? 'tag-warning' : (item.ptype === 'mid' ? 'tag-primary' : 'tag-gray')}}">{{item.typeLabel}}</view>
           </view>
-          <view class="tag tag-gray">{{item.express}}</view>
-          <text wx:if="{{item.name}}" class="pkg-name">{{item.name}}</text>
+          <view class="pkg-type-desc">{{item.typeDesc}}</view>
+          <view wx:if="{{item.name}}" class="pkg-name">物品备注：{{item.name}}</view>
+          <view wx:if="{{item.tail}}" class="pkg-tail">手机尾号：{{item.tail}}</view>
         </view>
         <text class="pkg-price">¥{{item.price}}</text>
       </view>
@@ -96,42 +113,22 @@
     </block>
   </view>
 
-  <!-- 取件信息（跑腿员可见） -->
-  <view class="card">
-    <view class="card-title">
-      <image class="icon" src="{{icons.lock_gray}}" mode="aspectFit" />
-      <text>取件信息（仅跑腿员可见）</text>
-    </view>
-    <view wx:if="{{role === 'runner'}}" class="locked-area">
-      <view wx:for="{{order.packages}}" wx:key="index" class="exp-detail-card">
-        <view class="exp-detail-head">
-          <view class="tag {{item.ptype === 'big' ? 'tag-danger' : item.ptype === 'urgent' ? 'tag-warning' : (item.ptype === 'mid' ? 'tag-primary' : 'tag-gray')}}">
-            {{item.ptype === 'small' ? '小包裹' : item.ptype === 'mid' ? '中包裹' : item.ptype === 'big' ? '大包裹' : '急件'}}
-          </view>
-          <view class="tag tag-gray">{{item.express}}</view>
-        </view>
-        <view class="exp-detail-info">
-          <text class="hl">取件码 {{item.code}}</text>
-          <text> · </text>
-          <text class="hl">尾号 {{item.tail}}</text>
-        </view>
-      </view>
-    </view>
-    <view wx:else class="locked-hint">
-      <image class="i-md" src="{{icons.lock_gray}}" mode="aspectFit" />
-      <text>取件码已加密，仅跑腿员可见</text>
-    </view>
-  </view>
-
   <!-- 进度追踪 -->
   <view class="card progress-card">
     <view class="card-title"><text>进度追踪</text></view>
     <view wx:for="{{flowSteps}}" wx:key="index" class="flow-item {{item.done && item.status !== 'cancelled' ? 'flow-done' : ''}} {{item.active && item.status !== 'cancelled' ? 'flow-active' : ''}} {{item.status === 'cancelled' ? 'flow-cancel' : ''}}">
-      <view class="flow-dot"></view>
+      <view class="flow-dot"><text wx:if="{{item.done && item.status !== 'cancelled'}}" class="flow-check">✓</text></view>
       <view class="flow-line" wx:if="{{index < flowSteps.length - 1}}"></view>
       <view class="flow-body">
         <view class="flow-lbl"><text>{{item.label}}</text></view>
         <view wx:if="{{timelineLabels[item.status]}}" class="flow-time"><text>{{timelineLabels[item.status]}}</text></view>
+      </view>
+    </view>
+    <view wx:if="{{returnEvents.length > 0}}" class="return-history">
+      <view class="return-history-title">退单记录</view>
+      <view wx:for="{{returnEvents}}" wx:key="index" class="return-event">
+        <text class="return-remark">{{item.remark}}</text>
+        <text class="return-time">{{item.timeLabel}}</text>
       </view>
     </view>
   </view>
@@ -146,11 +143,11 @@
     <view class="proof-tip"><text>点击图片查看大图</text></view>
   </view>
 
-  <!-- 联系 -->
-  <view class="card">
+  <!-- 联系发件人（仅本单跑腿员可见；发单人联系跑腿员走 Hero 胶囊） -->
+  <view wx:if="{{role === 'runner' && isMyOrder}}" class="card">
     <view class="card-title">
       <image class="icon" src="{{icons.phone_orange}}" mode="aspectFit" />
-      <text>联系</text>
+      <text>联系发件人</text>
     </view>
     <view wx:if="{{runner}}" class="contact-row">
       <view class="contact-left">
@@ -158,23 +155,65 @@
           <image class="i-lg" src="{{icons.runner_orange}}" mode="aspectFit" />
         </view>
         <view>
-          <view class="contact-name"><text>{{runner.nickname}}</text></view>
-          <view class="contact-sub"><text>跑腿员 · 已完成 {{runner.stats.completeCount}} 单</text></view>
+          <view class="contact-name"><text>{{order.publisherName || '发件人'}}</text></view>
+          <view class="contact-sub"><text>发件人 · 送达前请确认地址与备注</text></view>
         </view>
       </view>
       <van-button round custom-class="call-btn" bindtap="callRunner">
         <text>📞 联系</text>
       </van-button>
     </view>
-    <view wx:else class="empty-hint"><text>还未接单</text></view>
+    <view wx:else class="empty-hint"><text>派单后可联系发件人</text></view>
+  </view>
+
+  <!-- 服务评价：所有相关角色可查看，只有本单发单用户可提交 -->
+  <view wx:if="{{rating}}" class="card rating-card">
+    <view class="rating-head">
+      <text class="rating-title">服务评价</text>
+      <text class="rating-time">{{rating.timeLabel}}</text>
+    </view>
+    <view class="rating-stars">
+      <text wx:for="{{rating.stars}}" wx:key="value" class="rating-star {{item.active ? 'active' : ''}}">★</text>
+      <text class="rating-score">{{rating.score}}.0</text>
+    </view>
+    <view class="rating-content">{{rating.content || '用户未填写文字评价'}}</view>
+  </view>
+  <view wx:elif="{{canRate}}" class="card rating-card rating-pending-card">
+    <view>
+      <view class="rating-title">本次服务怎么样？</view>
+      <view class="rating-pending-sub">你的评价将作为管理员后续派单参考</view>
+    </view>
+    <van-button round custom-class="rating-entry-btn" bindtap="openRating">评价跑腿员</van-button>
+  </view>
+
+  <view wx:if="{{role === 'user'}}" class="card help-entry" bindtap="goHelp">
+    <view>
+      <view class="help-entry-title">订单有问题？</view>
+      <view class="help-entry-sub">提交异常求助，管理员会跟进处理</view>
+    </view>
+    <text class="help-entry-link">求助 ›</text>
   </view>
 
   <!-- 底部操作按钮 -->
-  <view wx:if="{{canCancel || canAccept || canDeliver || canArrive || canConfirm}}" class="detail-actions">
-    <van-button wx:if="{{canCancel}}" plain round bindtap="cancel">取消订单</van-button>
-    <van-button wx:if="{{canAccept}}" type="primary" round bindtap="accept">立即接单</van-button>
-    <van-button wx:if="{{canDeliver}}" type="primary" round bindtap="deliver">已取件，开始运送</van-button>
-    <van-button wx:if="{{canArrive}}" type="primary" round bindtap="arrive">已送达</van-button>
-    <van-button wx:if="{{canConfirm}}" type="primary" round bindtap="confirm">确认签收</van-button>
+  <view wx:if="{{canCancel || canReturn || canAssign || canDeliver || canArrive || canConfirm}}" class="detail-actions {{canCancel && !canReturn && !canAssign && !canDeliver && !canArrive && !canConfirm ? 'single-action' : ''}}">
+    <van-button wx:if="{{canCancel}}" plain round custom-class="sub-action-btn cancel-action-btn" bindtap="cancel">取消订单</van-button>
+    <van-button wx:if="{{canReturn}}" plain round custom-class="sub-action-btn return-action-btn" bindtap="returnOrder">退单</van-button>
+    <van-button wx:if="{{canAssign}}" round custom-class="main-action-btn" loading="{{assigning}}" bindtap="openAssign">指派跑腿员</van-button>
+    <van-button wx:if="{{canDeliver}}" round custom-class="main-action-btn" bindtap="deliver">已取件，开始运送</van-button>
+    <van-button wx:if="{{canArrive}}" round custom-class="main-action-btn" bindtap="arrive">已送达</van-button>
+    <van-button wx:if="{{canConfirm}}" round custom-class="main-action-btn" bindtap="confirm">确认签收</van-button>
   </view>
 </view>
+
+<van-popup show="{{showRatingSheet}}" position="bottom" round closeable bind:close="closeRating">
+  <view class="rating-sheet">
+    <view class="rating-sheet-title">评价本次服务</view>
+    <view class="rating-sheet-sub">订单完成后仅可评价一次</view>
+    <view class="rating-sheet-stars">
+      <text wx:for="{{ratingStars}}" wx:key="value" data-score="{{item.value}}" bindtap="setRatingScore" class="rating-sheet-star {{item.active ? 'active' : ''}}">★</text>
+    </view>
+    <view class="rating-score-label">{{ratingScoreLabel}}</view>
+    <textarea class="rating-textarea" value="{{ratingContent}}" bindinput="onRatingInput" maxlength="500" placeholder="补充服务体验（选填，最多500字）"></textarea>
+    <van-button round block custom-class="rating-submit-btn" loading="{{ratingSaving}}" bindtap="submitRating">提交评价</van-button>
+  </view>
+</van-popup>

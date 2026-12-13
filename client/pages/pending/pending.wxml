@@ -1,76 +1,114 @@
 <view class="pending-page page">
   <block wx:if="{{!loggedIn}}">
-    <van-empty description="登录后查看待抢订单">
+    <van-empty description="登录后查看任务">
       <van-button round type="primary" bindtap="goLogin">立即登录</van-button>
     </van-empty>
   </block>
 
-  <block wx:else>
-    <!-- 派单给我 -->
-    <block wx:if="{{assignList.length > 0}}">
-      <view class="section-label">
-        <image class="i-sm" src="{{icons.bell_orange}}" mode="aspectFit" />
-        <text>派单给我（{{assignList.length}}）</text>
-      </view>
-      <view wx:for="{{assignList}}" wx:key="id" class="order-card assign-card" bindtap="goDetail" data-id="{{item.id}}">
-        <view class="assign-badge">管理员派单</view>
-        <view class="oc-head">
-          <text class="oc-time">{{item.timeLabel}}</text>
-          <text class="oc-reward">¥{{item.total}}</text>
-        </view>
-        <view class="oc-route">
-          <view class="route-row">
-            <text class="route-dot-orange">●</text>
-            <text>{{item.stationName}}</text>
-          </view>
-          <view class="route-row">
-            <text class="route-dot-green">●</text>
-            <text>{{item.address}}</text>
-          </view>
-        </view>
-        <view class="oc-meta">
-          <text>共{{item.pkgCount}}件 · 取件码 {{item.firstCode}}+</text>
-          <view wx:if="{{item.urgent}}" class="tag tag-warning">急件</view>
-        </view>
-        <view class="assign-actions">
-          <van-button plain round block catchtap="rejectAssign" data-id="{{item.id}}">拒绝</van-button>
-          <van-button round block class="btn-accept" catchtap="acceptAssign" data-id="{{item.id}}">接受</van-button>
-        </view>
-      </view>
-    </block>
+  <block wx:elif="{{role === 'admin'}}">
+    <view class="pending-hero">
+      <text class="hero-label">ADMIN CONSOLE</text>
+      <text class="hero-title">派单工作台</text>
+      <text class="hero-sub">待派单 {{assignList.length}} 笔 · 待处理反馈 {{pendingFeedbackCount}} 条</text>
+    </view>
 
-    <!-- 可抢单 -->
-    <block wx:if="{{grabList.length > 0}}">
-      <view class="section-label">
-        <image class="i-sm" src="{{icons.flame_orange}}" mode="aspectFit" />
-        <text>可抢单（{{grabList.length}}）</text>
-      </view>
-      <view wx:for="{{grabList}}" wx:key="id" class="order-card" bindtap="goDetail" data-id="{{item.id}}">
-        <view class="oc-head">
-          <text class="oc-time">{{item.timeLabel}}</text>
-          <text class="oc-reward">¥{{item.total}}</text>
-        </view>
-        <view class="oc-route">
-          <view class="route-row">
-            <text class="route-dot-orange">●</text>
-            <text>{{item.stationName}}</text>
-          </view>
-          <view class="route-row">
-            <text class="route-dot-green">●</text>
-            <text>{{item.address}}</text>
-          </view>
-        </view>
-        <view class="oc-meta">
-          <text>共{{item.pkgCount}}件</text>
-          <view wx:if="{{item.urgent}}" class="tag tag-warning">急件</view>
-        </view>
-        <van-button type="primary" round block class="btn-grab" catchtap="grabOrder" data-id="{{item.id}}">立即抢单</van-button>
-      </view>
-    </block>
+    <view class="section-intro">优先处理等待较久的订单；退单订单会重新进入此列表。</view>
 
-    <!-- 空状态 -->
-    <block wx:if="{{assignList.length === 0 && grabList.length === 0}}">
-      <van-empty description="暂无新订单，稍后再来看看吧" />
-    </block>
+    <van-empty wx:if="{{assignList.length === 0}}" description="暂无待派单订单" />
+    <view wx:for="{{assignList}}" wx:key="id" class="order-card dispatch-card" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="oc-head">
+        <view>
+          <text class="order-id">{{item.id}}</text>
+          <text class="oc-time order-time">{{item.timeLabel}}</text>
+        </view>
+        <text class="oc-reward">¥{{item.total}}</text>
+      </view>
+      <view class="oc-route">
+        <view class="route-row"><text class="route-dot-orange">●</text><text>{{item.stationName}}</text></view>
+        <view class="route-row"><text class="route-dot-green">●</text><text>{{item.address}}</text></view>
+      </view>
+      <view class="oc-meta"><text>等待管理员派单</text><text>查看详情 ›</text></view>
+      <van-button round block custom-class="dispatch-btn" loading="{{assigning}}" catchtap="openRunnerPicker" data-id="{{item.id}}">选择跑腿员并派单</van-button>
+    </view>
+
+    <view class="section-label">异常求助与意见反馈</view>
+    <van-empty wx:if="{{feedbackList.length === 0}}" description="暂无用户反馈" />
+    <view wx:for="{{feedbackList}}" wx:key="id" class="feedback-admin-card">
+      <view class="feedback-admin-head">
+        <text>{{item.typeLabel}} · {{item.userName || '用户'}}</text>
+        <text class="feedback-status {{item.status === 'resolved' ? 'resolved' : ''}}">{{item.statusLabel}}</text>
+      </view>
+      <view class="feedback-admin-content">{{item.content}}</view>
+      <view wx:if="{{item.orderId}}" class="feedback-admin-meta">关联订单 {{item.orderId}}</view>
+      <view class="feedback-admin-meta">{{item.timeLabel}}<text wx:if="{{item.contact}}"> · 联系方式 {{item.contact}}</text></view>
+      <view wx:if="{{item.reply}}" class="feedback-admin-reply">回复：{{item.reply}}</view>
+      <van-button wx:if="{{item.status === 'pending'}}" round block custom-class="feedback-reply-btn" data-id="{{item.id}}" bindtap="openFeedbackReply">回复并完成处理</van-button>
+    </view>
   </block>
+
+  <block wx:elif="{{role === 'runner'}}">
+    <view class="pending-hero">
+      <text class="hero-label">MY TASKS</text>
+      <text class="hero-title">我的任务</text>
+      <text class="hero-sub">新任务 {{newTaskList.length}} 笔 · 进行中 {{activeTaskList.length}} 笔</text>
+    </view>
+
+    <view wx:if="{{newTaskList.length > 0}}" class="new-task-banner">
+      <view>
+        <text class="banner-title">你有 {{newTaskList.length}} 个新任务</text>
+        <text class="banner-sub">请及时取件；取件前可在详情页退单</text>
+      </view>
+    </view>
+
+    <view wx:if="{{subscribeTemplateId}}" class="subscribe-card">
+      <view class="subscribe-copy">
+        <text class="subscribe-title">派单通知</text>
+        <text class="subscribe-sub">每次授权可接收 1 次微信派单通知</text>
+      </view>
+      <van-button round custom-class="subscribe-btn" bindtap="enableSubscribe">订阅通知</van-button>
+    </view>
+
+    <block wx:if="{{newTaskList.length > 0}}">
+      <view class="section-label">新任务 · 待取件</view>
+      <view wx:for="{{newTaskList}}" wx:key="id" class="order-card task-card" bindtap="goDetail" data-id="{{item.id}}">
+        <view class="oc-head">
+          <view class="task-status">待取件</view>
+          <text class="oc-reward">¥{{item.total}}</text>
+        </view>
+        <view class="oc-route">
+          <view class="route-row"><text class="route-dot-orange">●</text><text>{{item.stationName}}</text></view>
+          <view class="route-row"><text class="route-dot-green">●</text><text>{{item.address}}</text></view>
+        </view>
+        <view class="oc-meta"><text>{{item.timeLabel}}发布</text><text>查看任务 ›</text></view>
+      </view>
+    </block>
+
+    <block wx:if="{{activeTaskList.length > 0}}">
+      <view class="section-label">进行中</view>
+      <view wx:for="{{activeTaskList}}" wx:key="id" class="order-card task-card" bindtap="goDetail" data-id="{{item.id}}">
+        <view class="oc-head">
+          <view class="task-status active">{{item.statusLabel}}</view>
+          <text class="oc-reward">¥{{item.total}}</text>
+        </view>
+        <view class="oc-route">
+          <view class="route-row"><text class="route-dot-orange">●</text><text>{{item.stationName}}</text></view>
+          <view class="route-row"><text class="route-dot-green">●</text><text>{{item.address}}</text></view>
+        </view>
+        <view class="oc-meta"><text>{{item.timeLabel}}</text><text>继续处理 ›</text></view>
+      </view>
+    </block>
+
+    <van-empty wx:if="{{newTaskList.length === 0 && activeTaskList.length === 0}}" description="暂无任务，新派单会在这里提醒" />
+  </block>
+
+  <van-empty wx:else description="当前账号无任务中心权限" />
 </view>
+
+<van-popup show="{{showFeedbackReply}}" position="bottom" round closeable bind:close="closeFeedbackReply">
+  <view class="reply-sheet">
+    <view class="reply-sheet-title">回复用户</view>
+    <view wx:if="{{currentFeedback}}" class="reply-original">{{currentFeedback.content}}</view>
+    <textarea class="reply-textarea" value="{{feedbackReply}}" bindinput="onFeedbackReplyInput" maxlength="1000" placeholder="填写核实情况、处理结果或后续安排"></textarea>
+    <button class="btn-primary" disabled="{{feedbackSaving}}" bindtap="submitFeedbackReply">{{feedbackSaving ? '提交中...' : '发送回复并完成'}}</button>
+  </view>
+</van-popup>

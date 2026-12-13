@@ -30,7 +30,6 @@
           <view class="oc-head-left">
             <text class="oc-type">帮我取</text>
             <view class="oc-tags">
-              <van-tag wx:if="{{item.takeMode === 'assign'}}" type="warning" plain round custom-class="assign-tag">派单</van-tag>
               <van-tag wx:if="{{item.urgent}}" type="danger" plain round>急件</van-tag>
             </view>
           </view>

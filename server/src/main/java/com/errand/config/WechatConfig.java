@@ -10,4 +10,6 @@ import org.springframework.context.annotation.Configuration;
 public class WechatConfig {
     private String appid;
     private String secret;
+    private String dispatchTemplateId;
+    private String userStatusTemplateId;
 }

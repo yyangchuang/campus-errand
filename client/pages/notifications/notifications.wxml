@@ -1,0 +1,27 @@
+<view class="notification-page">
+  <view class="subscribe-panel">
+    <view class="subscribe-copy">
+      <view class="subscribe-title">订单状态通知</view>
+      <view class="subscribe-sub">{{subscribeTemplateId ? '每次授权可接收 1 次微信状态提醒' : '微信模板未配置，当前通过站内消息提醒你'}}</view>
+    </view>
+    <van-button wx:if="{{subscribeTemplateId}}" round custom-class="subscribe-action" bindtap="enableSubscribe">订阅</van-button>
+  </view>
+
+  <view class="notification-toolbar">
+    <text>最近消息</text>
+    <text wx:if="{{unreadCount}}" class="read-all" bindtap="readAll">全部已读（{{unreadCount}}）</text>
+  </view>
+
+  <van-empty wx:if="{{!notifications.length}}" description="暂无消息，订单状态变化会在这里提醒" />
+  <view wx:for="{{notifications}}" wx:key="id" class="notification-card {{item.isRead ? 'read' : ''}}" data-id="{{item.id}}" bindtap="openNotification">
+    <view class="notification-dot"></view>
+    <view class="notification-body">
+      <view class="notification-head">
+        <text class="notification-title">{{item.title}}</text>
+        <text class="notification-time">{{item.timeLabel}}</text>
+      </view>
+      <view class="notification-content">{{item.content}}</view>
+      <view wx:if="{{item.orderId}}" class="notification-order">订单 {{item.orderId}} · 查看详情 ›</view>
+    </view>
+  </view>
+</view>

@@ -26,6 +26,10 @@ mybatis-plus:
 wechat:
   appid: wx_your_appid_here            # ← 第 1 个：填你的 AppID
   secret: your_app_secret_here         # ← 第 2 个：填你的 AppSecret
+  # 派单订阅消息模板，字段需包含：thing1 订单号、thing2 取件点、thing3 送达地址、amount4 金额、time5 派单时间
+  dispatch-template-id: your_dispatch_template_id
+  # 发单用户订单状态模板，字段需包含：thing1 订单号、thing2 订单状态、thing3 温馨提示、time4 状态时间
+  user-status-template-id: your_user_status_template_id
 
 jwt:
   secret: errand_jwt_secret_key_must_be_at_least_32_chars_long

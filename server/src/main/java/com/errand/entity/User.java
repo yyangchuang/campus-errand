@@ -19,6 +19,7 @@ public class User {
     private String avatar;
     private String school;
     private BigDecimal rating;
+    private Integer ratingCount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

@@ -27,15 +27,21 @@ Component({
 
       const defs = role === 'runner'
         ? [
-            { text: '待接单', iconKey: 'pending', pagePath: '/pages/pending/pending' },
+            { text: '任务', iconKey: 'pending', pagePath: '/pages/pending/pending', badge: !!app.globalData.runnerHasNewTasks },
             { text: '我的单', iconKey: 'orders', pagePath: '/pages/my-orders/my-orders' },
-            { text: '我的', iconKey: 'me', pagePath: '/pages/profile/profile' }
+            { text: '我的', iconKey: 'me', pagePath: '/pages/profile/profile', badge: !!app.globalData.userUnreadCount }
           ]
-        : [
-            { text: '发任务', iconKey: 'post', pagePath: '/pages/publish/publish' },
-            { text: '我的单', iconKey: 'orders', pagePath: '/pages/my-orders/my-orders' },
-            { text: '我的', iconKey: 'me', pagePath: '/pages/profile/profile' }
-          ];
+        : role === 'admin'
+          ? [
+              { text: '派单台', iconKey: 'pending', pagePath: '/pages/pending/pending' },
+              { text: '订单', iconKey: 'orders', pagePath: '/pages/my-orders/my-orders' },
+              { text: '我的', iconKey: 'me', pagePath: '/pages/profile/profile', badge: !!app.globalData.userUnreadCount }
+            ]
+          : [
+              { text: '发任务', iconKey: 'post', pagePath: '/pages/publish/publish' },
+              { text: '我的单', iconKey: 'orders', pagePath: '/pages/my-orders/my-orders' },
+              { text: '我的', iconKey: 'me', pagePath: '/pages/profile/profile', badge: !!app.globalData.userUnreadCount }
+            ];
 
       let selected = -1;
       const tabs = defs.map((t, i) => {
@@ -46,7 +52,8 @@ Component({
           text: t.text,
           pagePath: t.pagePath,
           icon: this.data.icons[ik],
-          selected: isSel
+          selected: isSel,
+          badge: !!t.badge
         };
       });
 

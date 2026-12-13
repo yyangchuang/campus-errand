@@ -6,7 +6,10 @@
     "pages/profile/profile",
     "pages/login/login",
     "pages/detail/detail",
-    "pages/legal/legal"
+    "pages/legal/legal",
+    "pages/addresses/addresses",
+    "pages/feedback/feedback",
+    "pages/notifications/notifications"
   ],
   "window": {
     "backgroundTextStyle": "light",

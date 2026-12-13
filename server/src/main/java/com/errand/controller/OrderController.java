@@ -1,9 +1,12 @@
 package com.errand.controller;
 
+import com.errand.common.BizException;
 import com.errand.common.Result;
 import com.errand.dto.req.CreateOrderReq;
 import com.errand.entity.Order;
+import com.errand.entity.OrderRating;
 import com.errand.service.OrderService;
+import com.errand.service.RatingService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +20,7 @@ import java.util.Map;
 public class OrderController {
 
     @Autowired private OrderService orderService;
+    @Autowired private RatingService ratingService;
 
     @PostMapping
     public Result<Order> create(@Valid @RequestBody CreateOrderReq req,
@@ -26,30 +30,42 @@ public class OrderController {
     }
 
     @GetMapping("/pending")
-    public Result<List<Order>> pending() {
+    public Result<List<Order>> pending(HttpServletRequest httpReq) {
+        if (!"admin".equals(httpReq.getAttribute("role"))) throw new BizException(403, "仅管理员可查看待派单池");
         return Result.ok(orderService.getPending());
     }
 
     @GetMapping("/mine")
-    public Result<List<Order>> mine(@RequestParam String role,
-                                     HttpServletRequest httpReq) {
+    public Result<List<Order>> mine(HttpServletRequest httpReq) {
         Long userId = (Long) httpReq.getAttribute("userId");
-        Long openidAsLong = userId;
-        if ("runner".equals(role)) {
-            return Result.ok(orderService.getByRunner(openidAsLong));
-        }
+        String role = (String) httpReq.getAttribute("role");
+        if ("admin".equals(role)) return Result.ok(orderService.getAll());
+        if ("runner".equals(role)) return Result.ok(orderService.getByRunner(userId));
         return Result.ok(orderService.getByUser(userId));
     }
 
     @GetMapping("/{id}")
-    public Result<Map<String, Object>> detail(@PathVariable String id) {
-        return Result.ok(orderService.getDetail(id));
+    public Result<Map<String, Object>> detail(@PathVariable String id, HttpServletRequest httpReq) {
+        Long userId = (Long) httpReq.getAttribute("userId");
+        String role = (String) httpReq.getAttribute("role");
+        return Result.ok(orderService.getDetail(id, userId, role));
     }
 
-    @PostMapping("/{id}/accept")
-    public Result<?> accept(@PathVariable String id, HttpServletRequest httpReq) {
+    @PostMapping("/{id}/assign")
+    public Result<?> assign(@PathVariable String id,
+                            @RequestBody Map<String, Long> body,
+                            HttpServletRequest httpReq) {
+        Long runnerId = body.get("runnerId");
+        if (runnerId == null) throw new BizException(400, "请选择跑腿员");
+        Long adminId = (Long) httpReq.getAttribute("userId");
+        orderService.assign(id, runnerId, adminId);
+        return Result.ok();
+    }
+
+    @PostMapping("/{id}/return")
+    public Result<?> returnOrder(@PathVariable String id, HttpServletRequest httpReq) {
         Long runnerId = (Long) httpReq.getAttribute("userId");
-        orderService.accept(id, runnerId);
+        orderService.returnOrder(id, runnerId);
         return Result.ok();
     }
 
@@ -75,6 +91,14 @@ public class OrderController {
         Long userId = (Long) httpReq.getAttribute("userId");
         orderService.confirm(id, userId);
         return Result.ok();
+    }
+
+    @PostMapping("/{id}/rating")
+    public Result<OrderRating> rate(@PathVariable String id,
+                                    @RequestBody Map<String, Object> body,
+                                    HttpServletRequest httpReq) {
+        Long userId = (Long) httpReq.getAttribute("userId");
+        return Result.ok(ratingService.create(id, userId, body));
     }
 
     @PostMapping("/{id}/cancel")

@@ -14,6 +14,12 @@ public class CreateOrderReq {
     @NotBlank
     private String stationName;
     private String stationAddr;
+    private Long addressId;
+    @NotBlank
+    private String contactName;
+    @NotBlank
+    private String contactPhone;
+    private String addressLabel;
     @NotBlank
     private String address;
     private String note;

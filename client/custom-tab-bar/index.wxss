@@ -32,10 +32,27 @@
 
 .tab-item:active { background: rgba(79, 70, 229, 0.06); }
 
-.tab-icon {
+.tab-icon-wrap {
+  position: relative;
   width: 44rpx;
   height: 44rpx;
   margin-bottom: 2rpx;
+}
+
+.tab-icon {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.tab-badge {
+  position: absolute;
+  top: -4rpx;
+  right: -8rpx;
+  width: 14rpx;
+  height: 14rpx;
+  background: #ef4444;
+  border: 3rpx solid #fff;
+  border-radius: 50%;
 }
 
 .tab-label {

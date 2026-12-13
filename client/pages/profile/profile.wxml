@@ -18,25 +18,30 @@
           <van-tag wx:elif="{{user.role === 'admin'}}" plain round custom-class="role-tag admin">管理员</van-tag>
           <van-tag wx:else plain round custom-class="role-tag user">发单用户</van-tag>
         </view>
-        <text class="p-sub">校园跑腿 · {{user.role === 'runner' ? '正在接单' : '随时发布订单'}}</text>
+        <text class="p-sub">校园跑腿 · {{user.role === 'runner' ? '任务执行中' : user.role === 'admin' ? '负责订单派单' : '随时发布订单'}}</text>
       </view>
     </view>
 
-    <!-- 统计 -->
+    <!-- 我的订单快捷入口 -->
     <view class="stats-card">
-      <view class="p-stat">
-        <text class="p-stat-num">{{stats.publishCount}}</text>
-        <text class="p-stat-lbl">发单数</text>
+      <view class="p-stat" hover-class="p-stat-hover" data-status="processing" bindtap="goOrders">
+        <text class="p-stat-num">{{stats.processingCount}}</text>
+        <text class="p-stat-lbl">进行中</text>
       </view>
       <view class="p-stat-sep"></view>
-      <view class="p-stat">
+      <view class="p-stat" hover-class="p-stat-hover" data-status="delivered" bindtap="goOrders">
+        <text class="p-stat-num">{{stats.deliveredCount}}</text>
+        <text class="p-stat-lbl">待签收</text>
+      </view>
+      <view class="p-stat-sep"></view>
+      <view class="p-stat" hover-class="p-stat-hover" data-status="completed" bindtap="goOrders">
         <text class="p-stat-num">{{stats.completeCount}}</text>
         <text class="p-stat-lbl">已完成</text>
       </view>
       <view class="p-stat-sep"></view>
-      <view class="p-stat">
-        <text class="p-stat-num">¥{{stats.totalEarn || 0}}</text>
-        <text class="p-stat-lbl">总收入</text>
+      <view class="p-stat" hover-class="p-stat-hover" data-status="all" bindtap="goOrders">
+        <text class="p-stat-num">{{stats.publishCount}}</text>
+        <text class="p-stat-lbl">全部订单</text>
       </view>
     </view>
 
@@ -60,10 +65,14 @@
 
     <!-- 跑腿费标准 -->
     <view class="price-card">
-      <view class="card-title">
-        <image class="icon" src="{{icons.coins_orange}}" mode="aspectFit" />
-        <text>跑腿费标准（平台统一定价）</text>
+      <view class="card-title price-title" bindtap="togglePricing">
+        <view class="price-title-left">
+          <image class="icon" src="{{icons.coins_orange}}" mode="aspectFit" />
+          <text>跑腿费标准</text>
+        </view>
+        <text class="price-toggle">{{showPricing ? '收起' : '查看定价'}}</text>
       </view>
+      <view wx:if="{{showPricing}}">
       <view class="price-row">
         <text>小包裹（衣服/手机壳）</text>
         <text class="price">¥{{pricing.small}}</text>
@@ -80,13 +89,25 @@
         <text>急件/特殊（易碎/生鲜）</text>
         <text class="price">¥{{pricing.urgent}}+</text>
       </view>
+      </view>
     </view>
 
     <!-- 菜单 -->
     <van-cell-group inset border="{{false}}" custom-class="menu-group">
+      <van-cell title="常用地址" is-link bindtap="goAddresses" />
+      <van-cell title="消息通知" is-link value="{{unreadCount ? unreadCount + ' 条未读' : '订单状态与订阅设置'}}" bindtap="goNotifications" />
+    </van-cell-group>
+
+    <van-cell-group inset border="{{false}}" custom-class="menu-group">
+      <van-cell title="异常求助" is-link data-type="help" bindtap="goFeedback" />
+      <van-cell title="意见反馈" is-link data-type="feedback" bindtap="goFeedback" />
+    </van-cell-group>
+
+    <van-cell-group inset border="{{false}}" custom-class="menu-group">
       <van-cell wx:if="{{user.role !== 'runner'}}" title="开发：切换为跑腿员视角" is-link bindtap="switchRole" data-role="runner" />
       <van-cell wx:if="{{user.role === 'runner'}}" title="开发：切换为发单用户视角" is-link bindtap="switchRole" data-role="user" />
-      <van-cell title="服务协议与法律声明" is-link bindtap="goLegal" />
+      <van-cell title="服务协议" is-link data-type="agreement" bindtap="goLegal" />
+      <van-cell title="隐私政策" is-link data-type="privacy" bindtap="goLegal" />
       <van-cell title="退出登录" title-class="menu-danger" bindtap="logout" />
     </van-cell-group>
 

@@ -2,16 +2,16 @@ const { ICONS } = require("../../utils/icons.js");
 const api = require('../../utils/api.js');
 
 const PHONE_ROLES = [
-  { prefix: '1350000', role: 'runner', openid: 'runner001', label: '跑腿员' },
-  { prefix: '1340000', role: 'admin', openid: 'admin001', label: '管理员' }
+  { prefix: '1350000', role: 'runner', openid: 'runner_001', label: '跑腿员' },
+  { prefix: '1340000', role: 'admin', openid: 'admin_001', label: '管理员' }
 ];
 
 function detectRole(phone) {
-  if (!phone || phone.length < 7) return { role: 'user', openid: 'student001', label: '普通学生' };
+  if (!phone || phone.length < 7) return { role: 'user', openid: 'user_001', label: '普通学生' };
   for (const r of PHONE_ROLES) {
     if (phone.startsWith(r.prefix)) return r;
   }
-  return { role: 'user', openid: 'student001', label: '普通学生' };
+  return { role: 'user', openid: 'user_001', label: '普通学生' };
 }
 
 Page({
@@ -157,7 +157,7 @@ Page({
   redirectByRole() {
     const app = getApp();
     const role = app.globalData.currentUser.role;
-    if (role === 'runner') {
+    if (role === 'runner' || role === 'admin') {
       wx.switchTab({ url: '/pages/pending/pending' });
     } else {
       wx.switchTab({ url: '/pages/publish/publish' });

@@ -1,9 +1,7 @@
 {
-  "navigationBarTitleText": "待接单",
+  "navigationBarTitleText": "任务中心",
   "usingComponents": {
-    "van-tag": "@vant/weapp/tag/index",
     "van-empty": "@vant/weapp/empty/index",
-    "van-loading": "@vant/weapp/loading/index",
     "van-button": "@vant/weapp/button/index",
     "van-popup": "@vant/weapp/popup/index"
   }

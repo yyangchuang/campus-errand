@@ -17,6 +17,10 @@ public class Order {
     private String stationId;
     private String stationName;
     private String stationAddr;
+    private Long addressId;
+    private String contactName;
+    private String contactPhone;
+    private String addressLabel;
     private String address;
     private String note;
     private BigDecimal total;

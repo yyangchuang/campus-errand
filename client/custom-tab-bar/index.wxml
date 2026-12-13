@@ -6,7 +6,10 @@
     data-path="{{item.pagePath}}"
     data-idx="{{index}}"
     bindtap="switchTab">
-    <image class="tab-icon" src="{{item.icon}}" mode="aspectFit" />
+    <view class="tab-icon-wrap">
+      <image class="tab-icon" src="{{item.icon}}" mode="aspectFit" />
+      <view wx:if="{{item.badge}}" class="tab-badge"></view>
+    </view>
     <text class="tab-label">{{item.text}}</text>
   </view>
 </view>

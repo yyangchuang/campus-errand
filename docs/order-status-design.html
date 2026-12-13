@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>订单状态体系设计 · 管理员派单模式</title>
+<style>
+  :root {
+    --indigo: #4f46e5; --indigo-deep: #4338ca; --indigo-light: #eef2ff;
+    --ink: #1f2937; --ink-2: #374151; --gray: #6b7280; --gray-light: #9ca3af;
+    --line: #e5e7eb; --bg: #f8f9fc;
+    --green: #22c55e; --orange: #f97316; --red: #ef4444;
+    --amber-bg: #fffbeb; --amber-line: #fde68a; --amber-ink: #92400e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.75; font-size: 15px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 32px 120px; }
+  .doc-hero { background: linear-gradient(140deg, #6366f1 0%, #4f46e5 50%, #4338ca 100%); border-radius: 0 0 36px 36px; color: #fff; padding: 64px 32px 56px; margin-bottom: 48px; }
+  .doc-hero-inner { max-width: 1000px; margin: 0 auto; }
+  .doc-tag { display: inline-block; font-size: 12px; letter-spacing: 2px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); padding: 4px 14px; border-radius: 100px; margin-bottom: 20px; }
+  .doc-hero h1 { font-size: 32px; font-weight: 800; letter-spacing: 1px; margin-bottom: 12px; }
+  .doc-hero p { opacity: .82; font-size: 15px; max-width: 680px; }
+  .doc-meta { display: flex; gap: 28px; margin-top: 28px; font-size: 13px; opacity: .75; flex-wrap: wrap; }
+  .toc { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 28px; margin-bottom: 48px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; }
+  .toc a { color: var(--ink-2); text-decoration: none; }
+  .toc a:hover { color: var(--indigo); }
+  .toc a b { color: var(--indigo); font-weight: 600; margin-right: 6px; }
+  section { margin-bottom: 56px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+  .sec-num { font-size: 13px; font-weight: 700; color: var(--indigo); background: var(--indigo-light); padding: 2px 10px; border-radius: 8px; flex-shrink: 0; }
+  h2 { font-size: 24px; font-weight: 700; }
+  .sec-sub { color: var(--gray); font-size: 14px; margin-bottom: 24px; }
+  h3 { font-size: 17px; font-weight: 700; margin: 32px 0 12px; }
+  h4 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; color: var(--ink-2); }
+  p { margin-bottom: 12px; color: var(--ink-2); }
+  ul, ol { padding-left: 22px; margin-bottom: 12px; color: var(--ink-2); }
+  li { margin-bottom: 6px; }
+  strong { color: var(--ink); }
+  code { background: var(--indigo-light); color: var(--indigo-deep); padding: 1px 7px; border-radius: 6px; font-size: 13px; font-family: "SF Mono", Menlo, monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f3f4f8; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  .tbl-wrap { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; overflow-x: auto; margin: 16px 0 20px; }
+  .tbl-wrap table { margin: 0; }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 10px; border-radius: 100px; font-weight: 600; white-space: nowrap; }
+  .pill-indigo { background: var(--indigo-light); color: var(--indigo); }
+  .pill-green { background: #ecfdf5; color: #059669; }
+  .pill-gray { background: #f3f4f6; color: var(--gray); }
+  .pill-orange { background: #fff7ed; color: var(--orange); }
+  .note { background: var(--amber-bg); border: 1px solid var(--amber-line); border-radius: 12px; padding: 14px 20px; font-size: 13.5px; color: var(--amber-ink); margin: 16px 0; }
+  .note b { color: var(--amber-ink); }
+  .decided { background: #ecfdf5; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px 20px; font-size: 13.5px; color: #065f46; margin: 16px 0; }
+  .decided b { color: #065f46; }
+
+  .comp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin: 20px 0; }
+  .comp-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
+  .comp-card h4 { margin: 0 0 4px; font-size: 16px; }
+  .comp-src { font-size: 12px; color: var(--gray-light); margin-bottom: 12px; }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; margin: 10px 0; }
+  .chain .n { background: #f3f4f8; border: 1px solid var(--line); border-radius: 8px; padding: 3px 10px; font-weight: 600; color: var(--ink-2); }
+  .chain .a { color: var(--gray-light); }
+  .chain .n.end { background: #ecfdf5; border-color: #bbf7d0; color: #059669; }
+  .chain .n.side { background: #f3f4f6; color: var(--gray); }
+  .comp-card ul { font-size: 13px; padding-left: 18px; margin: 8px 0 0; }
+  .comp-card li { margin-bottom: 4px; }
+
+  .sm { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px; margin: 20px 0; }
+  .sm-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .sm-node { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 16px; background: #fafbff; min-width: 108px; }
+  .sm-node b { display: block; font-size: 14px; }
+  .sm-node small { display: block; font-size: 11px; color: var(--gray-light); font-family: Menlo, monospace; }
+  .sm-node.cur { border-color: #c7d2fe; background: var(--indigo-light); }
+  .sm-node.done { border-color: #bbf7d0; background: #ecfdf5; }
+  .sm-node.done b { color: #059669; }
+  .sm-arrow { color: var(--gray-light); font-size: 15px; text-align: center; }
+  .sm-arrow small { display: block; font-size: 10px; }
+  .sm-side { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--gray); }
+  .sm-side .item { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .footer { text-align: center; color: var(--gray-light); font-size: 12px; margin-top: 64px; }
+  .src-list { font-size: 12.5px; color: var(--gray); }
+  .src-list a { color: var(--indigo); text-decoration: none; word-break: break-all; }
+  @media (max-width: 720px) { .comp-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="doc-hero">
+  <div class="doc-hero-inner">
+    <span class="doc-tag">FEATURE SPEC · 状态体系 · 管理员派单模式</span>
+    <h1>订单状态体系设计</h1>
+    <p>业务模式已确认：<strong>完全管理员派单</strong>——移除跑腿员抢单，所有订单由管理员统一分配；派单直接生效，跑腿员取件前可退单，退单退回管理员重新派单。</p>
+    <div class="doc-meta">
+      <span>依据：竞品官方文档 + 本项目 schema.sql / detail.js + 产品决策（2026-12）</span>
+      <span>深度：Medium（含资金流转，风险加权）</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <a href="#s0"><b>00</b>已确认决策</a>
+  <a href="#s1"><b>01</b>竞品状态体系对比</a>
+  <a href="#s2"><b>02</b>当前模型与差距</a>
+  <a href="#s3"><b>03</b>目标状态设计</a>
+  <a href="#s4"><b>04</b>状态流转规则</a>
+  <a href="#s5"><b>05</b>详情页展示规范</a>
+  <a href="#s6"><b>06</b>待决策项</a>
+</nav>
+
+<!-- ============ 00 已确认决策 ============ -->
+<section id="s0">
+  <div class="sec-head"><span class="sec-num">00</span><h2>已确认决策（本文档前提）</h2></div>
+  <div class="decided">
+    <b>D-A 完全派单</b>：移除接单大厅的跑腿员自主抢单，所有订单由管理员分配，<code>take_mode</code> 固定为 <code>assign</code>。<br>
+    <b>D-B 派单直接生效</b>：管理员指派即接单成功，无需跑腿员二次确认；跑腿员在<strong>取件前可退单</strong>，退单后订单<strong>退回待派单池</strong>由管理员重新分配（订单不关闭、不退款）。<br>
+    <b>D-C 管理员工作台</b>：小程序内管理员页（非 Web 后台），包含待派单列表、跑腿员选择、退单与异常处理。<br>
+    <b>D-D 通知机制</b>：微信<strong>订阅消息</strong>为主通道（免费、服务通知触达、点击直达小程序），小程序内<strong>站内提醒</strong>为辅（红点 + 新任务横幅）；短信仅作紧急催办兜底（P2），不作常规通知。
+  </div>
+</section>
+
+<!-- ============ 01 竞品对比 ============ -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2>竞品状态体系对比</h2></div>
+  <p class="sec-sub">状态枚举均来自官方文档或官方帮助页（来源见文末）。竞品均为抢单或平台派单混合，我们取「平台统一派单」一侧的做法对齐。</p>
+
+  <div class="comp-grid">
+    <div class="comp-card">
+      <h4>UU跑腿</h4>
+      <div class="comp-src">来源：UU 官网 FAQ / 第三方取消规则说明</div>
+      <div class="chain">
+        <span class="n">待接单</span><span class="a">→</span>
+        <span class="n">已接单</span><span class="a">→</span>
+        <span class="n">已取件</span><span class="a">→</span>
+        <span class="n">配送中</span><span class="a">→</span>
+        <span class="n end">已完成</span>
+      </div>
+      <div class="chain"><span class="n side">已取消（旁路）</span></div>
+      <ul>
+        <li><strong>分阶段取消</strong>：未接单取消免费；接单后取消收违约金；取货后取消需联系客服</li>
+        <li><strong>确认码签收</strong>：配送完成后需收件人确认码 / 下单人手动完成——配送完成 ≠ 订单完结</li>
+      </ul>
+    </div>
+
+    <div class="comp-card">
+      <h4>美团（骑手配送流程）</h4>
+      <div class="comp-src">来源：美团众包服务规范 / 规则中心</div>
+      <div class="chain">
+        <span class="n">待接单</span><span class="a">→</span>
+        <span class="n">骑手到店</span><span class="a">→</span>
+        <span class="n">已取货</span><span class="a">→</span>
+        <span class="n">配送中</span><span class="a">→</span>
+        <span class="n end">已完成</span>
+      </div>
+      <div class="chain"><span class="n side">已取消（旁路）</span></div>
+      <ul>
+        <li>「上报到店」独立节点，适配餐饮出餐场景</li>
+        <li>取货、送达均需二次确认，防误触</li>
+      </ul>
+    </div>
+
+    <div class="comp-card">
+      <h4>闪送</h4>
+      <div class="comp-src">来源：闪送开放平台 · 查询订单详情</div>
+      <div class="chain">
+        <span class="n">派单中 20</span><span class="a">→</span>
+        <span class="n">待取货 30</span><span class="a">→</span>
+        <span class="n">闪送中 40</span><span class="a">→</span>
+        <span class="n end">已完成 50</span>
+      </div>
+      <div class="chain"><span class="n side">已取消 60（旁路）</span></div>
+      <ul>
+        <li><strong>主状态 + 子状态</strong>：派单中（转单改派中）、闪送中（申请取消中 / 物品送回中 / 客服介入中）、已完成（已退款）</li>
+        <li>取消发起方三分（客户 / 闪送员 / 系统）；取件密码、收件密码机制</li>
+        <li><strong>「派单中 → 转单改派」与我们管理员派单 / 退单重派同构</strong></li>
+      </ul>
+    </div>
+
+    <div class="comp-card">
+      <h4>达达快送</h4>
+      <div class="comp-src">来源：达达开放平台 · 订单状态说明</div>
+      <div class="chain">
+        <span class="n">待接单 1</span><span class="a">→</span>
+        <span class="n">待取货 2</span><span class="a">→</span>
+        <span class="n">配送中 3</span><span class="a">→</span>
+        <span class="n end">已完成 4</span>
+      </div>
+      <div class="chain"><span class="n side">已取消 5</span><span class="n side">已过期 7</span><span class="n side">异常返回 9/10</span></div>
+      <ul>
+        <li><strong>已过期独立状态</strong>：超时未接单自动关闭</li>
+        <li>妥投异常（物品返回中 / 返回完成）；取消含配送员 / 商户 / 客服 / 系统四类来源</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>对比结论：对管理员派单模式的 5 条启示</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>维度</th><th>竞品做法</th><th>我们的决策</th></tr>
+    <tr><td><strong>派单 vs 抢单</strong></td><td>闪送「派单中 / 转单改派」、达达「指派单」均为平台统一分配</td><td>完全管理员派单有成熟先例；退单重派 ≈ 闪送转单改派，由管理员执行</td></tr>
+    <tr><td><strong>签收环节</strong></td><td>UU 配送完成后需确认码 / 手动完成</td><td>保留独立「已送达」状态，<strong>签收才结算</strong>（冻结担保前提）</td></tr>
+    <tr><td><strong>取消规则</strong></td><td>UU 分阶段取消 + 违约金；闪送记录取消发起方</td><td>校园场景<strong>不收违约金</strong>；timeline 记录操作发起方（发单人 / 跑腿员 / 管理员 / 系统）</td></tr>
+    <tr><td><strong>超时关闭</strong></td><td>达达「已过期」</td><td>引入 <code>expired</code>（P1）：待派单超时自动关闭退款，时限 [TBD]</td></tr>
+    <tr><td><strong>不引入</strong></td><td>骑手到店 / 已就位（餐饮场景）；妥投异常返回</td><td>取件点为固定驿站无需到店节点；异常先走管理员人工处理，P2 再评估状态化</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ 02 当前模型与差距 ============ -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2>当前模型与差距</h2></div>
+  <p class="sec-sub">现状为「抢单 + 派单」双模式（<code>take_mode</code>: grab / assign），与目标的完全派单存在以下差距。</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>维度</th><th>现状</th><th>目标（管理员派单）</th><th>差距</th></tr>
+    <tr><td><strong>角色</strong></td><td>发单人 / 跑腿员</td><td>发单人 / 跑腿员 / <strong>管理员</strong></td><td>缺管理员角色及其权限体系</td></tr>
+    <tr><td><strong>accepted 入口</strong></td><td>跑腿员在接单大厅点「立即接单」；或派单</td><td>仅管理员派单，直接生效</td><td>移除跑腿员抢单入口与按钮</td></tr>
+    <tr><td><strong>待派单池</strong></td><td>接单大厅（所有跑腿员可见）</td><td>管理员派单工作台（仅管理员可见）</td><td>大厅改为管理员派单台</td></tr>
+    <tr><td><strong>跑腿员退出</strong></td><td>无退出通道</td><td>取件前可退单 → 退回待派单池</td><td>新增退单流转</td></tr>
+    <tr><td><strong>超时</strong></td><td>无，订单永久挂起</td><td>待派单超时 → expired 自动退款</td><td>新增系统流转（P1）</td></tr>
+    <tr><td><strong>取消留痕</strong></td><td>timeline 只记状态</td><td>记录发起方 + 备注</td><td>timeline 补充操作人信息</td></tr>
+    <tr><td><strong>取件码可见性</strong></td><td>runner 角色且（未接单或本单跑腿员）</td><td>仅本单跑腿员 + 管理员</td><td>待派单订单不再对跑腿员公开，可见性收紧</td></tr>
+  </table></div>
+</section>
+
+<!-- ============ 03 目标状态设计 ============ -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2>目标状态设计</h2></div>
+  <p class="sec-sub">主状态 6 个 + 系统旁路 1 个；跑腿员退单不新增状态（回到待派单）。支付 / 退款维持独立维度。</p>
+
+  <h3>3.1 角色定义</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>角色</th><th>职责</th><th>在状态机中的操作</th></tr>
+    <tr><td><span class="pill pill-indigo">发单人</span></td><td>发布订单并支付冻结；等待收货</td><td>取消（待派单 / 已派单）、确认签收</td></tr>
+    <tr><td><span class="pill pill-green">跑腿员</span></td><td>接受管理员分配，执行取件与送达</td><td>退单（已派单且未取件）、已取件、已送达；<strong>无接单操作</strong></td></tr>
+    <tr><td><span class="pill pill-orange">管理员</span></td><td>统一分配订单；处理退单重派与异常</td><td>派单、改派（P1）、异常介入（人工）</td></tr>
+  </table></div>
+
+  <h3>3.2 状态定义表</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>状态</th><th>枚举</th><th>进入条件</th><th>用户可感知的核心问题</th></tr>
+    <tr><td><span class="pill pill-indigo">待派单</span></td><td><code>pending</code></td><td>发单人提交订单并支付冻结；或跑腿员退单回流</td><td>发单人：管理员什么时候给我分配跑腿员？<br>管理员：这单派给谁？</td></tr>
+    <tr><td><span class="pill pill-indigo">已派单</span></td><td><code>accepted</code></td><td>管理员指派跑腿员，直接生效，写入 runner_id</td><td>发单人：谁给我送？<br>跑腿员：去哪取、取件码是什么？</td></tr>
+    <tr><td><span class="pill pill-indigo">运送中</span></td><td><code>delivering</code></td><td>本单跑腿员执行「已取件，开始运送」</td><td>发单人：什么时候到？</td></tr>
+    <tr><td><span class="pill pill-indigo">已送达</span></td><td><code>delivered</code></td><td>跑腿员执行「已送达」（可选拍照凭证）</td><td>发单人：收到了吗？签收才结算</td></tr>
+    <tr><td><span class="pill pill-green">已完成</span></td><td><code>completed</code></td><td>发单人确认签收，冻结金额结算给跑腿员</td><td>钱货两清，留痕可查</td></tr>
+    <tr><td><span class="pill pill-gray">已取消</span></td><td><code>cancelled</code></td><td>发单人取消（待派单 / 已派单）</td><td>钱退了吗？（已付款自动全额退款）</td></tr>
+    <tr><td><span class="pill pill-orange">已过期</span>（P1）</td><td><code>expired</code></td><td>待派单超过时限未分配，系统关闭 [时限 TBD，建议 2 小时]</td><td>没人派单，钱已退，可重新发布</td></tr>
+  </table></div>
+
+  <div class="note"><b>跑腿员退单不产生新状态</b>：已派单 → 待派单（runner_id 清空，订单保持冻结存活）。这是与「取消」的本质区别——取消终止订单，退单只是更换执行人。退单原因与次数记入 timeline；是否限制退单次数 [TBD]。</div>
+
+  <h3>3.3 目标状态机全图</h3>
+  <div class="sm">
+    <div class="sm-row">
+      <div class="sm-node cur"><b>待派单</b><small>pending</small></div>
+      <span class="sm-arrow">→<small>管理员派单</small></span>
+      <div class="sm-node cur"><b>已派单</b><small>accepted</small></div>
+      <span class="sm-arrow">→<small>跑腿员取件</small></span>
+      <div class="sm-node cur"><b>运送中</b><small>delivering</small></div>
+      <span class="sm-arrow">→<small>跑腿员送达</small></span>
+      <div class="sm-node cur"><b>已送达</b><small>delivered</small></div>
+      <span class="sm-arrow">→<small>发单人签收</small></span>
+      <div class="sm-node done"><b>已完成</b><small>completed</small></div>
+    </div>
+    <div class="sm-side">
+      <div class="item"><span class="pill pill-green">跑腿员退单</span> 已派单 → 待派单：取件前可退，订单回流待派单池，管理员重派（不退款、不关闭）</div>
+      <div class="item"><span class="pill pill-gray">发单人取消</span> 待派单 / 已派单 → 已取消：已付款自动全额退款，留痕发起方</div>
+      <div class="item"><span class="pill pill-orange">系统超时</span> 待派单 → 已过期（P1）：超时未派单自动关闭并退款</div>
+      <div class="item"><span class="pill pill-orange">管理员改派</span> 已派单 → 已派单（P1）：直接更换跑腿员，留痕</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 状态流转规则 ============ -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2>状态流转规则</h2></div>
+  <p class="sec-sub">每条流转定义：触发者、前置、确认方式、结果、资金动作、留痕。资金动作只三种：冻结（发布时完成）、退款、结算。</p>
+
+  <div class="tbl-wrap"><table>
+    <tr><th>流转</th><th>触发者</th><th>前置</th><th>确认与防误触</th><th>结果</th><th>资金动作</th><th>留痕</th></tr>
+    <tr><td><strong>派单</strong><br>pending→accepted</td><td>管理员</td><td>pending</td><td>派单台选择跑腿员后确认（展示路线 / 金额 / 包裹摘要）</td><td>写入 runner_id，直接生效；通知跑腿员 [Assumption, TBD：订阅消息]</td><td>无（维持冻结）</td><td>timeline: accepted + 操作人 = 管理员</td></tr>
+    <tr><td><strong>退单</strong><br>accepted→pending</td><td>本单跑腿员</td><td>accepted（未取件）</td><td>弹窗确认：「退单后订单将退回管理员重新分配」</td><td>清空 runner_id，订单回流待派单池</td><td>无（订单存活，不退款）</td><td>timeline 记退单 + 操作人 = 跑腿员 + 原因 [TBD：是否必填]</td></tr>
+    <tr><td><strong>改派</strong>（P1）<br>accepted→accepted</td><td>管理员</td><td>accepted</td><td>选择新跑腿员确认</td><td>更换 runner_id；新旧跑腿员均收到通知 [Assumption, TBD]</td><td>无</td><td>timeline 记改派 + 操作人 = 管理员</td></tr>
+    <tr><td><strong>取件</strong><br>accepted→delivering</td><td>本单跑腿员</td><td>accepted</td><td>直接执行（取件码已核验）</td><td>进入运送中</td><td>无</td><td>timeline: delivering</td></tr>
+    <tr><td><strong>送达</strong><br>delivering→delivered</td><td>本单跑腿员</td><td>delivering</td><td>弹窗二选一：拍照凭证 / 直接送达</td><td>写入 delivered_at、delivery_proof（可选）</td><td>无（未结算）</td><td>timeline: delivered</td></tr>
+    <tr><td><strong>签收</strong><br>delivered→completed</td><td>发单人</td><td>delivered</td><td>弹窗确认，文案含「未收到请勿签收」</td><td>订单完结</td><td><strong>冻结金额结算给跑腿员</strong></td><td>timeline: completed</td></tr>
+    <tr><td><strong>发单人取消</strong><br>pending/accepted→cancelled</td><td>发单人</td><td>pending / accepted</td><td>弹窗确认；已付款明示退款金额；已派单时提示「已分配跑腿员，取消将通知对方」</td><td>订单关闭；已派单的需同步通知跑腿员与管理员</td><td>已付款 → <strong>自动全额退款</strong></td><td>timeline: cancelled + 发起方 = 发单人</td></tr>
+    <tr><td><strong>超时关闭</strong>（P1）<br>pending→expired</td><td>系统</td><td>pending 超过时限</td><td>无需确认</td><td>订单关闭</td><td><strong>自动全额退款</strong></td><td>timeline: expired + 发起方 = 系统</td></tr>
+  </table></div>
+
+  <h4>流转红线（禁止项）</h4>
+  <ul>
+    <li>delivering 及以后<strong>禁止退单与单方取消</strong>：货在跑腿员手中，只能双方协商或管理员介入。</li>
+    <li>跑腿员<strong>无接单入口</strong>：订单只能由管理员分配；发单人不允许派单、不允许操作自己订单的执行环节。</li>
+    <li>completed / cancelled / expired 为终态，不可逆；重新发单走新订单。</li>
+    <li>结算仅一次（签收时）；退款仅一次（关闭时且已付款未退款）。退单回流不触碰资金。</li>
+  </ul>
+
+  <h3>4.1 通知机制（D-D）</h3>
+  <p>派单直接生效意味着跑腿员可能「被分配了却不知道」，因此<strong>每个状态变更事件都必须有明确的接收人与通道</strong>。主通道为微信订阅消息，发送失败（无订阅额度）自动降级为仅站内提醒。</p>
+  <div class="tbl-wrap"><table>
+    <tr><th>事件</th><th>接收人</th><th>通道</th><th>内容要点</th><th>点击落地页</th></tr>
+    <tr><td>派单成功</td><td>被指派跑腿员</td><td>订阅消息 + 站内</td><td>取件点 / 送达点 / 金额 / 期望送达时间</td><td>任务详情</td></tr>
+    <tr><td>跑腿员退单</td><td>管理员</td><td>订阅消息 + 站内</td><td>订单号 / 原跑腿员 / 退单原因（如有）</td><td>派单台</td></tr>
+    <tr><td>管理员改派</td><td>新 + 旧跑腿员</td><td>订阅消息</td><td>订单摘要；旧跑腿员提示「已改派，无需执行」</td><td>任务详情</td></tr>
+    <tr><td>已派单被取消</td><td>跑腿员 + 管理员</td><td>订阅消息</td><td>订单号 / 发单人已取消 / 已退款</td><td>任务详情 / 派单台</td></tr>
+    <tr><td>已送达</td><td>发单人</td><td>订阅消息</td><td>「请确认收到后签收」；若启用自动签收附截止提示</td><td>订单详情</td></tr>
+    <tr><td>超时关闭</td><td>发单人</td><td>订阅消息</td><td>超时未派单 / 已自动退款 / 可重新发布</td><td>订单详情</td></tr>
+  </table></div>
+  <h4>订阅额度管理（微信订阅消息为「一次订阅一次推送」）</h4>
+  <ul>
+    <li>跑腿员首次进入任务页时引导订阅「派单通知」；每次完成取件 / 送达等关键操作时顺带再次订阅，保持可用额度。</li>
+    <li>发单人在发布订单成功页引导订阅「送达提醒 / 取消退款提醒」。</li>
+    <li>站内提醒作为常驻兜底：任务列表红点、新任务横幅、打开小程序时的新任务提示。</li>
+    <li>短信仅用于紧急催办（如派单后长时间未取件），由管理员手动触发，P2 实施。</li>
+  </ul>
+</section>
+
+<!-- ============ 05 详情页展示规范 ============ -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2>详情页分状态展示规范</h2></div>
+  <p class="sec-sub">角色三类：发单人 / 本单跑腿员 / 管理员。<strong>不再有「其他跑腿员」视角</strong>——待派单订单仅管理员可见，跑腿员只能看到自己被分配的订单。</p>
+
+  <h3>5.1 状态 × 视觉映射</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>状态</th><th>Hero</th><th>状态辅助文案</th><th>进度追踪</th><th>底部操作</th></tr>
+    <tr><td><span class="pill pill-indigo">待派单</span></td><td>靛蓝；无胶囊；<strong>不再显示「派单」标签</strong>（全量派单，标签无区分价值）</td><td>发单人「等待管理员派单 · 已等待 X 分钟」<br>管理员「待分配 · 已等待 X 分钟」</td><td>当前节点脉冲</td><td>发单人：取消订单<br>管理员：<strong>指派跑腿员</strong></td></tr>
+    <tr><td><span class="pill pill-indigo">已派单</span></td><td>靛蓝；发单人见跑腿员胶囊</td><td>发单人「已为你分配跑腿员 {昵称}」<br>跑腿员「请凭取件码到驿站取件；无法执行可退单」</td><td>待派单✓ → 已派单脉冲</td><td>跑腿员：退单（次）+ <strong>已取件，开始运送</strong>（主）<br>发单人：取消订单<br>管理员：改派（P1）</td></tr>
+    <tr><td><span class="pill pill-indigo">运送中</span></td><td>靛蓝；ETA 高亮</td><td>发单人「正在送往 {address}」<br>跑腿员「送达后记得拍照凭证」</td><td>运送中脉冲</td><td>跑腿员：<strong>已送达</strong><br>发单人 / 管理员：无操作栏</td></tr>
+    <tr><td><span class="pill pill-indigo">已送达</span></td><td>靛蓝；ETA 变「实际送达 + 时间」</td><td>发单人「请确认收到后签收，签收即结算」<br>跑腿员「等待对方签收」</td><td>已送达脉冲；凭证卡出现（有照片时）</td><td>发单人：<strong>确认签收</strong><br>其他角色：无操作栏</td></tr>
+    <tr><td><span class="pill pill-green">已完成</span></td><td>靛蓝；操作栏消失</td><td>「订单已完成」</td><td>全链路✓，完整留痕</td><td>不渲染</td></tr>
+    <tr><td><span class="pill pill-gray">已取消</span></td><td><strong>灰色渐变</strong>；ETA 隐藏</td><td>「发单人已取消」；已退款加「退款已原路返回」</td><td>顶部插入取消节点（发起方 + 时间 + 退款标识），原节点划线置灰</td><td>不渲染</td></tr>
+    <tr><td><span class="pill pill-orange">已过期</span>（P1）</td><td>灰色渐变；ETA 隐藏</td><td>「超时未派单，已自动退款；可重新发布」</td><td>顶部插入过期节点，原节点划线置灰</td><td>不渲染（或「重新发布」[TBD]）</td></tr>
+  </table></div>
+
+  <h4>退单回流的展示</h4>
+  <ul>
+    <li>订单回到待派单后，进度追踪保留历史：timeline 中插入「跑腿员 {昵称} 已退单 · 等待重新分配」节点（样式同普通节点，不打勾不划线），再出现新的派单节点。</li>
+    <li>发单人辅助文案变为「原跑腿员已退单，管理员正在重新分配」——避免发单人困惑「跑腿员怎么变了」。</li>
+  </ul>
+
+  <h3>5.2 状态 × 角色 × 首屏信息焦点</h3>
+  <div class="tbl-wrap"><table>
+    <tr><th>状态</th><th>发单人</th><th>本单跑腿员</th><th>管理员</th></tr>
+    <tr><td>待派单</td><td>等待感知 + 路线 + 清单</td><td>不可见</td><td>路线 + 金额 + 包裹 → 派单决策</td></tr>
+    <tr><td>已派单</td><td>跑腿员是谁 + 联系入口</td><td><strong>取件码卡</strong> + 驿站信息 + 发件人联系</td><td>执行人 + 进度监督</td></tr>
+    <tr><td>运送中</td><td>进度追踪 + ETA</td><td>送达地址 + 备注 + 发件人联系</td><td>进度监督</td></tr>
+    <tr><td>已送达</td><td><strong>送达凭证</strong> + 确认签收</td><td>等待签收提示</td><td>凭证查看</td></tr>
+    <tr><td>终态</td><td>时间轴 + 凭证 + 退款标识</td><td>同左</td><td>完整留痕（含退单 / 改派历史）</td></tr>
+  </table></div>
+
+  <h3>5.3 信息展示通用规则</h3>
+  <ul>
+    <li><strong>取件码可见性</strong>：仅本单跑腿员 + 管理员；待派单阶段无跑腿员可见；订单关闭后仅管理员可查 [Assumption, TBD：留痕场景]。</li>
+    <li><strong>状态大字</strong>使用状态中文标签；取消 / 过期补充发起方与退款副标题。</li>
+    <li><strong>底部操作栏</strong>：任一时刻至多「次要 + 主操作」两个按钮；无操作整栏不渲染。</li>
+    <li><strong>时间轴</strong>：正常节点显示实际时间；退单 / 改派节点显示操作人与时间；未来节点不显示时间。</li>
+  </ul>
+</section>
+
+<!-- ============ 06 待决策项 ============ -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2>待决策项</h2></div>
+  <div class="tbl-wrap"><table>
+    <tr><th>编号</th><th>问题</th><th>选项与影响</th></tr>
+    <tr><td>D-1</td><td>待派单超时时限</td><td>建议 2 小时自动 expired + 退款 [TBD]；退单回流后是否重新计时 [TBD]</td></tr>
+    <tr><td>D-3</td><td colspan="2"><span class="pill pill-green">已决策</span> 见 D-D：订阅消息为主 + 站内提醒为辅，短信仅紧急兜底（P2）；事件通知矩阵见 4.1</td></tr>
+    <tr><td>D-4</td><td>已送达后发单人不签收</td><td>建议 delivered 后 24h 自动 completed 并结算 [TBD]，否则跑腿员永远无法收款</td></tr>
+    <tr><td>D-5</td><td>退单是否填原因、是否限次数</td><td>原因帮助管理员重派决策；频繁退单是否影响后续派单优先级 [TBD]</td></tr>
+    <tr><td>D-6</td><td colspan="2"><span class="pill pill-green">已决策</span> 见 D-C：小程序内管理员页，含待派单列表、跑腿员选择、退单 / 异常处理</td></tr>
+  </table></div>
+
+  <h4>资料来源</h4>
+  <ul class="src-list">
+    <li>UU跑腿官网 FAQ（完成订单 / 确认码签收）：<a href="https://www.uupt.com/about/faq?type=runman">uupt.com/about/faq</a></li>
+    <li>UU 配送取消规则（分阶段取消 / 违约金）：<a href="https://www.biaodianyun.cn/qa/QaDocs/detail/1551">biaodianyun.cn/qa/QaDocs/detail/1551</a></li>
+    <li>美团众包骑手标准服务规范：<a href="https://peisong.meituan.com/app/protocolDetail?appType=1&protocolType=34">peisong.meituan.com</a></li>
+    <li>闪送开放平台 · 查询订单详情（状态 / 子状态枚举 / 取消发起方 / 转单改派）：<a href="https://open.ishansong.com/joinGuide/284">open.ishansong.com/joinGuide/284</a></li>
+    <li>达达开放平台 · 订单状态说明：<a href="https://newopen.imdada.cn/forward#/development/file/statusQuery">newopen.imdada.cn</a></li>
+    <li>本项目：server/bin/src/main/resources/schema.sql、client/pages/detail/detail.js</li>
+  </ul>
+</section>
+
+<div class="footer">订单状态体系设计 · 管理员派单模式 · 决策 D-A / D-B 已确认，其余 [TBD] 项待产品决策后实施</div>
+
+</div>
+</body>
+</html>

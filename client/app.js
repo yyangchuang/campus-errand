@@ -3,6 +3,8 @@ const api = require('./utils/api.js');
 App({
   globalData: {
     currentUser: null,
+    runnerHasNewTasks: false,
+    userUnreadCount: 0,
     pricing: {
       small: 3,
       mid: 5,
@@ -45,6 +47,8 @@ App({
     api.clearToken();
     wx.removeStorageSync('userInfo');
     this.globalData.currentUser = null;
+    this.globalData.runnerHasNewTasks = false;
+    this.globalData.userUnreadCount = 0;
   },
 
   requireLogin() {

@@ -121,6 +121,11 @@
 .p-stat {
   flex: 1;
   text-align: center;
+  padding: 8rpx 0;
+}
+
+.p-stat-hover {
+  background: #f5f6ff;
 }
 
 .p-stat-num {
@@ -232,6 +237,23 @@
   margin: 0 28rpx 16rpx;
   padding: 24rpx;
   box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.04);
+}
+
+.price-title,
+.price-title-left {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.price-title-left {
+  gap: 12rpx;
+}
+
+.price-toggle {
+  color: #6b7280;
+  font-size: 24rpx;
+  font-weight: 400;
 }
 
 .price-row {

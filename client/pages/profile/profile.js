@@ -8,10 +8,12 @@ Page({
     pricing: {},
     stats: {
       publishCount: 0,
-      acceptCount: 0,
-      completeCount: 0,
-      totalEarn: 0
+      processingCount: 0,
+      deliveredCount: 0,
+      completeCount: 0
     },
+    showPricing: false,
+    unreadCount: 0,
     incomePeriod: 'week',
     incomeAmount: 0,
     incomeCount: 0,
@@ -32,7 +34,13 @@ Page({
       return;
     }
     const raw = wx.getStorageSync('userInfo') || {};
-    const rawStats = raw.stats || { publishCount: 0, acceptCount: 0, completeCount: 0, totalEarn: 0 };
+    const rawStats = raw.stats || {};
+    const stats = {
+      publishCount: rawStats.publishCount || 0,
+      processingCount: rawStats.processingCount || 0,
+      deliveredCount: rawStats.deliveredCount || 0,
+      completeCount: rawStats.completeCount || 0
+    };
     const user = {
       ...raw,
       nickname: raw.nickname || '微信用户',
@@ -44,8 +52,11 @@ Page({
     this.setData({
       user,
       pricing: app.globalData.pricing || {},
-      stats: rawStats
+      stats
     });
+
+    this.loadOrderStats();
+    this.loadUnreadCount();
 
     if (user.role === 'runner') {
       this.loadIncome();
@@ -54,6 +65,57 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().refresh();
     }
+  },
+
+  async loadUnreadCount() {
+    try {
+      const result = await api.getUnreadNotificationCount();
+      const unreadCount = result.count || 0;
+      getApp().globalData.userUnreadCount = unreadCount;
+      this.setData({ unreadCount });
+      if (typeof this.getTabBar === 'function' && this.getTabBar()) this.getTabBar().refresh();
+    } catch (e) {
+      console.error(e);
+    }
+  },
+
+  goNotifications() {
+    wx.navigateTo({ url: '/pages/notifications/notifications' });
+  },
+
+  async loadOrderStats() {
+    try {
+      const list = await api.getMine(this.data.user.role);
+      this.setData({
+        stats: {
+          publishCount: list.length,
+          processingCount: list.filter(o => ['pending', 'accepted', 'delivering'].includes(o.status)).length,
+          deliveredCount: list.filter(o => o.status === 'delivered').length,
+          completeCount: list.filter(o => o.status === 'completed').length
+        }
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  },
+
+  goOrders(e) {
+    const status = e.currentTarget.dataset.status || 'all';
+    wx.setStorageSync('myOrdersFilter', status);
+    wx.switchTab({ url: '/pages/my-orders/my-orders' });
+  },
+
+  goAddresses() {
+    wx.navigateTo({ url: '/pages/addresses/addresses' });
+  },
+
+  goFeedback(e) {
+    const type = e.currentTarget.dataset.type || 'feedback';
+    wx.navigateTo({ url: '/pages/feedback/feedback?type=' + type });
+  },
+
+  togglePricing() {
+    this.setData({ showPricing: !this.data.showPricing });
   },
 
   async loadIncome() {
@@ -90,7 +152,8 @@ Page({
   switchRole(e) {
     const role = e.currentTarget.dataset.role;
     const app = getApp();
-    app.switchRole(role);
+    const openid = role === 'runner' ? 'runner_001' : role === 'admin' ? 'admin_001' : 'user_001';
+    app.switchRole(openid);
     wx.showToast({ title: role === 'runner' ? '已切换为跑腿员' : '已切换为发单用户', icon: 'none' });
     wx.switchTab({ url: role === 'runner' ? '/pages/pending/pending' : '/pages/publish/publish' });
   },
@@ -115,8 +178,9 @@ Page({
     wx.showToast({ title: '编辑资料开发中', icon: 'none' });
   },
 
-  goLegal() {
-    wx.showToast({ title: '服务协议开发中', icon: 'none' });
+  goLegal(e) {
+    const type = e.currentTarget.dataset.type || 'agreement';
+    wx.navigateTo({ url: '/pages/legal/legal?type=' + type });
   },
 
   goLogin() {
