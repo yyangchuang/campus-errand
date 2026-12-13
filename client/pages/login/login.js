@@ -52,6 +52,11 @@ Page({
   showDevPanel() { this.setData({ showDevPanel: true }); },
   hideDevPanel() { this.setData({ showDevPanel: false }); },
 
+  goLegal(e) {
+    const type = e.currentTarget.dataset.type || 'agreement';
+    wx.navigateTo({ url: '/pages/legal/legal?type=' + type });
+  },
+
   onPhoneFocus() { this.setData({ phoneError: '' }); },
   onPhoneBlur() {
     if (this.data.phone && !/^1[3-9]\d{9}$/.test(this.data.phone)) {

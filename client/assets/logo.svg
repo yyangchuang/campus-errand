@@ -6,15 +6,11 @@
     </linearGradient>
   </defs>
   <rect width="200" height="200" rx="44" fill="url(#bg)"/>
-  <g fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-    <!-- 包裹盒子 -->
-    <rect x="52" y="68" width="76" height="70" rx="6"/>
-    <!-- 十字绑带 -->
-    <line x1="90" y1="68" x2="90" y2="138"/>
-    <line x1="52" y1="103" x2="128" y2="103"/>
-    <!-- 右侧速度线 -->
-    <line x1="142" y1="80" x2="170" y2="80"/>
-    <line x1="142" y1="100" x2="164" y2="100"/>
-    <line x1="142" y1="120" x2="168" y2="120"/>
-  </g>
+  <!-- 定位轮廓：表示从驿站到送达地址 -->
+  <path fill="#ffffff" d="M100 34C65 34 38 60 38 94c0 34 34 57 53 75 5 5 13 5 18 0 19-18 53-41 53-75 0-34-27-60-62-60z"/>
+  <!-- 三面立体快递箱：在小尺寸下也能直接识别包裹 -->
+  <path fill="#818cf8" d="m58 82 42-24 42 24-42 24z"/>
+  <path fill="#4f46e5" d="m58 82 42 24v38L58 120z"/>
+  <path fill="#3730a3" d="m100 106 42-24v38l-42 24z"/>
+  <path fill="#c7d2fe" d="m94 61 6-3 6 3v42l-6 3-6-3z"/>
 </svg>

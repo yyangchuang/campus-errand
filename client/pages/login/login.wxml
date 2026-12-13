@@ -3,22 +3,26 @@
   <view class="login-hero">
     <view class="status-bar" style="height: {{statusBarHeight}}px"></view>
     <view class="hero-inner">
-      <image class="hero-logo" src="/assets/logo.png" mode="aspectFit" />
-      <text class="hero-title">校园跑腿</text>
-      <text class="hero-slogan">30分钟达 · 代取代送 · 快人一步</text>
+      <view class="hero-brand">
+        <image class="hero-logo" src="/assets/logo.png" mode="aspectFit" />
+        <view class="hero-brand-copy">
+          <text class="hero-title">校园跑腿</text>
+          <text class="hero-slogan">校园快递代取，省心送到楼下</text>
+        </view>
+      </view>
 
-      <view class="hero-features">
-        <view class="feature-chip">
-          <text class="feature-num">24h</text>
-          <text class="feature-label">全天候</text>
+      <view class="hero-services">
+        <view class="service-item">
+          <view class="service-dot"></view>
+          <text>驿站代取</text>
         </view>
-        <view class="feature-chip">
-          <text class="feature-num">¥3起</text>
-          <text class="feature-label">超低价</text>
+        <view class="service-item">
+          <view class="service-dot"></view>
+          <text>多件合取</text>
         </view>
-        <view class="feature-chip">
-          <text class="feature-num">100%</text>
-          <text class="feature-label">送达保障</text>
+        <view class="service-item">
+          <view class="service-dot"></view>
+          <text>进度可查</text>
         </view>
       </view>
     </view>
@@ -26,24 +30,33 @@
 
   <!-- 主体操作 -->
   <view class="login-body">
+    <view class="login-intro">
+      <text class="login-title">欢迎使用</text>
+      <text class="login-subtitle">登录后即可发单，随时查看配送进度</text>
+    </view>
+
     <view class="btn-login-primary {{agreed ? '' : 'is-disabled'}}" bindtap="onWechatLogin">
-      <image class="i-md" src="{{icons.wechat_orange}}" mode="aspectFit" />
-      <text>{{loggingIn ? '登录中...' : '微信一键登录'}}</text>
+      <image class="i-md" src="{{icons.wechat_white}}" mode="aspectFit" />
+      <text>{{loggingIn ? '正在登录...' : '微信一键登录'}}</text>
     </view>
 
     <view class="btn-login-secondary" bindtap="showPhonePanel">
-      <text>📱</text>
-      <text>手机号快捷登录</text>
+      <image class="login-secondary-icon" src="{{icons.mobile_gray}}" mode="aspectFit" />
+      <text class="login-secondary-text">手机号快捷登录</text>
     </view>
 
     <view class="agree-row" bindtap="toggleAgree">
-      <view class="agree-check {{agreed ? 'is-checked' : ''}}">
-        <image wx:if="{{agreed}}" class="check-icon" src="{{icons.check_white}}" mode="aspectFit" />
-      </view>
-      <text class="agree-text">我已阅读并同意 <text class="link">《服务协议》</text> 和 <text class="link">《隐私政策》</text></text>
+      <view class="agree-check {{agreed ? 'is-checked' : ''}}"></view>
+      <view class="agree-text">我已阅读并同意 <text class="link" data-type="agreement" catchtap="goLegal">《服务协议》</text> 和 <text class="link" data-type="privacy" catchtap="goLegal">《隐私政策》</text></view>
     </view>
 
-    <view class="dev-entry" bindtap="showDevPanel" wx:if="{{showDevEntry}}">测试账号</view>
+    <view class="login-bottom">
+      <view class="dev-entry" bindtap="showDevPanel" wx:if="{{showDevEntry}}">测试账号</view>
+      <view class="service-note">
+        <image class="service-note-icon" src="{{icons.shield_gray}}" mode="aspectFit" />
+        <text>账号信息仅用于校园跑腿服务</text>
+      </view>
+    </view>
   </view>
 
   <!-- 手机号登录面板 -->
