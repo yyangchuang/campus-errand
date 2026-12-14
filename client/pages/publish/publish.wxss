@@ -364,12 +364,6 @@
   justify-content: flex-start;
 }
 
-.address-book-link {
-  color: var(--color-primary);
-  font-size: 24rpx;
-  font-weight: 500;
-}
-
 /* 送达地址卡片：整块可点 */
 .address-block {
   padding: 24rpx;
@@ -417,7 +411,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10rpx;
+  gap: 12rpx;
   padding: 40rpx 0;
   border: 4rpx dashed var(--border-dark);
   border-radius: 20rpx;
@@ -426,9 +420,9 @@
 }
 
 .address-empty-plus {
-  color: var(--color-primary);
-  font-size: 32rpx;
-  font-weight: 600;
+  width: 40rpx;
+  height: 40rpx;
+  flex-shrink: 0;
 }
 
 .address-empty-text {
@@ -446,7 +440,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 34rpx 32rpx 22rpx;
+  padding: 34rpx 96rpx 22rpx 32rpx;
 }
 
 .addr-sheet-title {
@@ -460,9 +454,66 @@
   font-size: 26rpx;
 }
 
+/* 半屏内新增地址表单 */
+.addr-form {
+  padding: 8rpx 32rpx 24rpx;
+}
+
+.af-field {
+  margin-bottom: 16rpx;
+  padding: 18rpx 24rpx;
+  border: 2rpx solid var(--border-default);
+  border-radius: 16rpx;
+  background: var(--bg-input);
+}
+
+.af-label {
+  display: block;
+  margin-bottom: 6rpx;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.af-field input,
+.af-field textarea {
+  width: 100%;
+  min-height: 44rpx;
+  color: var(--text-primary);
+  font-size: 28rpx;
+}
+
+.af-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.af-chip {
+  padding: 6rpx 22rpx;
+  border: 2rpx solid var(--border-default);
+  border-radius: 999rpx;
+  background: #fff;
+  color: var(--text-tertiary);
+  font-size: 24rpx;
+}
+
+.af-chip.active {
+  border-color: var(--color-primary);
+  background: var(--color-primary-bg);
+  color: var(--color-primary);
+}
+
+.af-default {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4rpx 4rpx 20rpx;
+  font-size: 28rpx;
+  color: var(--text-secondary);
+}
+
 .addr-sheet-list {
   flex: 1;
-  height: calc(62vh - 300rpx);
   padding: 0 28rpx;
   box-sizing: border-box;
 }
@@ -522,8 +573,20 @@
   font-size: 20rpx;
 }
 
-.addr-item-label {
+.addr-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
   margin-left: auto;
+}
+
+.addr-item-edit {
+  padding: 4rpx 10rpx;
+  color: var(--color-primary);
+  font-size: 24rpx;
+}
+
+.addr-item-label {
   padding: 2rpx 14rpx;
   border-radius: 100rpx;
   background: #fff;

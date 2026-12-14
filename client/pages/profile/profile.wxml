@@ -65,9 +65,8 @@
 
     <!-- 跑腿费标准 -->
     <view class="price-card">
-      <view class="card-title price-title" bindtap="togglePricing">
+      <view class="card-title price-title {{showPricing ? 'is-open' : ''}}" bindtap="togglePricing">
         <view class="price-title-left">
-          <image class="icon" src="{{icons.coins_orange}}" mode="aspectFit" />
           <text>跑腿费标准</text>
         </view>
         <text class="price-toggle">{{showPricing ? '收起' : '查看定价'}}</text>
@@ -93,17 +92,17 @@
     </view>
 
     <!-- 菜单 -->
-    <van-cell-group inset border="{{false}}" custom-class="menu-group">
+    <van-cell-group class="menu-block" inset border="{{false}}" custom-class="menu-group">
       <van-cell title="常用地址" is-link bindtap="goAddresses" />
       <van-cell title="消息通知" is-link value="{{unreadCount ? unreadCount + ' 条未读' : '订单状态与订阅设置'}}" bindtap="goNotifications" />
     </van-cell-group>
 
-    <van-cell-group inset border="{{false}}" custom-class="menu-group">
+    <van-cell-group class="menu-block" inset border="{{false}}" custom-class="menu-group">
       <van-cell title="异常求助" is-link data-type="help" bindtap="goFeedback" />
       <van-cell title="意见反馈" is-link data-type="feedback" bindtap="goFeedback" />
     </van-cell-group>
 
-    <van-cell-group inset border="{{false}}" custom-class="menu-group">
+    <van-cell-group class="menu-block" inset border="{{false}}" custom-class="menu-group">
       <van-cell wx:if="{{user.role !== 'runner'}}" title="开发：切换为跑腿员视角" is-link bindtap="switchRole" data-role="runner" />
       <van-cell wx:if="{{user.role === 'runner'}}" title="开发：切换为发单用户视角" is-link bindtap="switchRole" data-role="user" />
       <van-cell title="服务协议" is-link data-type="agreement" bindtap="goLegal" />

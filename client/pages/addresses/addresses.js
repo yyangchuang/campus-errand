@@ -33,8 +33,10 @@ Page({
     try {
       const addresses = await api.getAddresses();
       this.setData({ addresses: addresses || [] });
+      return this.data.addresses;
     } catch (e) {
       console.error(e);
+      return [];
     }
   },
 
@@ -90,10 +92,23 @@ Page({
     try {
       const body = { ...form };
       delete body.id;
-      if (form.id) await api.updateAddress(form.id, body);
-      else await api.createAddress(body);
+      const saved = form.id
+        ? await api.updateAddress(form.id, body)
+        : await api.createAddress(body);
       this.setData({ showForm: false });
-      await this.loadAddresses();
+      const list = await this.loadAddresses();
+
+      if (this.data.selectMode) {
+        const savedId = (saved && saved.id) || form.id;
+        const target = list.find(item => String(item.id) === String(savedId)) || list[0];
+        if (target) {
+          wx.setStorageSync('publishSelectedAddress', target);
+          wx.showToast({ title: '已保存', icon: 'success' });
+          setTimeout(() => wx.navigateBack(), 400);
+          return;
+        }
+      }
+
       wx.showToast({ title: '已保存', icon: 'success' });
     } catch (e) {
       wx.showToast({ title: (e && e.msg) || '保存失败', icon: 'none' });

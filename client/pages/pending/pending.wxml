@@ -104,7 +104,7 @@
   <van-empty wx:else description="当前账号无任务中心权限" />
 </view>
 
-<van-popup show="{{showFeedbackReply}}" position="bottom" round closeable bind:close="closeFeedbackReply">
+<van-popup show="{{showFeedbackReply}}" position="bottom" round closeable z-index="{{1000}}" bind:close="closeFeedbackReply">
   <view class="reply-sheet">
     <view class="reply-sheet-title">回复用户</view>
     <view wx:if="{{currentFeedback}}" class="reply-original">{{currentFeedback.content}}</view>

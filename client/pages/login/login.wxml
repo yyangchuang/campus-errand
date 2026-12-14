@@ -30,11 +30,6 @@
 
   <!-- 主体操作 -->
   <view class="login-body">
-    <view class="login-intro">
-      <text class="login-title">欢迎使用</text>
-      <text class="login-subtitle">登录后即可发单，随时查看配送进度</text>
-    </view>
-
     <view class="btn-login-primary {{agreed ? '' : 'is-disabled'}}" bindtap="onWechatLogin">
       <image class="i-md" src="{{icons.wechat_white}}" mode="aspectFit" />
       <text>{{loggingIn ? '正在登录...' : '微信一键登录'}}</text>

@@ -67,7 +67,6 @@
         <image class="icon" src="{{icons.home_orange}}" mode="aspectFit" />
         <text>送达信息</text>
       </view>
-      <view class="address-book-link" bindtap="goAddressManage">地址簿 ›</view>
     </view>
 
     <view wx:if="{{address}}" class="address-block" bindtap="openAddressSheet">
@@ -82,7 +81,7 @@
       </view>
     </view>
     <view wx:else class="address-empty-block" bindtap="openAddressSheet">
-      <text class="address-empty-plus">＋</text>
+      <image class="address-empty-plus" src="{{icons.plus_box_orange}}" mode="aspectFit" />
       <text class="address-empty-text">添加送达地址</text>
     </view>
   </view>
@@ -126,15 +125,44 @@
 
 <!-- 送达地址半屏地址簿 -->
 <van-popup show="{{showAddressSheet}}" position="bottom" round closeable
-           custom-style="height: 62vh;"
+           custom-style="height: {{addrFormVisible ? '76vh' : '62vh'}};"
+           z-index="{{1000}}"
+           close-on-click-overlay="{{!addrFormVisible}}"
            bind:close="closeAddressSheet">
   <view class="addr-sheet">
     <view class="addr-sheet-head">
-      <text class="addr-sheet-title">选择送达地址</text>
-      <text class="addr-sheet-manage" bindtap="goAddressManage">管理地址</text>
+      <text class="addr-sheet-title">{{addrFormVisible ? (addrEditingId ? '编辑地址' : '新增送达地址') : '选择送达地址'}}</text>
+      <text wx:if="{{!addrFormVisible}}" class="addr-sheet-manage" bindtap="goAddressManage">管理地址</text>
     </view>
 
-    <scroll-view class="addr-sheet-list" scroll-y enhanced show-scrollbar="{{false}}">
+    <scroll-view wx:if="{{addrFormVisible}}" class="addr-sheet-list addr-form" scroll-y enhanced show-scrollbar="{{false}}">
+      <view class="af-field">
+        <text class="af-label">联系人</text>
+        <input value="{{addrForm.contactName}}" data-field="contactName" bindinput="onAddrFieldInput" placeholder="收货人姓名" maxlength="32" />
+      </view>
+      <view class="af-field">
+        <text class="af-label">手机号</text>
+        <input value="{{addrForm.phone}}" data-field="phone" bindinput="onAddrFieldInput" placeholder="11位手机号" type="number" maxlength="11" />
+      </view>
+      <view class="af-field">
+        <text class="af-label">地址标签</text>
+        <view class="af-labels">
+          <view wx:for="{{addrLabels}}" wx:key="*this"
+                class="af-chip {{addrForm.label === item ? 'active' : ''}}"
+                data-label="{{item}}" bindtap="chooseAddrLabel">{{item}}</view>
+        </view>
+      </view>
+      <view class="af-field">
+        <text class="af-label">校园详细地址</text>
+        <textarea value="{{addrForm.address}}" data-field="address" bindinput="onAddrFieldInput" placeholder="如：3号宿舍楼 512室" maxlength="256" auto-height></textarea>
+      </view>
+      <view class="af-default">
+        <text>设为默认地址</text>
+        <switch checked="{{addrForm.isDefault}}" color="#4f46e5" bindchange="onAddrDefaultChange" />
+      </view>
+    </scroll-view>
+
+    <scroll-view wx:else class="addr-sheet-list" scroll-y enhanced show-scrollbar="{{false}}">
       <view wx:if="{{addressBook.length === 0}}" class="addr-sheet-empty">
         <text>还没有常用地址</text>
         <text class="addr-sheet-empty-sub">添加后发单可一键复用</text>
@@ -153,19 +181,23 @@
           <text>{{item.contactName}}</text>
           <text class="addr-item-dot">·</text>
           <text>{{item.maskedPhone}}</text>
-          <text wx:if="{{item.label}}" class="addr-item-label">{{item.label}}</text>
+          <view class="addr-item-actions">
+            <text wx:if="{{item.label}}" class="addr-item-label">{{item.label}}</text>
+            <text class="addr-item-edit" data-id="{{item.id}}" catchtap="editAddrForm">编辑</text>
+          </view>
         </view>
       </view>
     </scroll-view>
 
     <view class="addr-sheet-foot">
-      <van-button round block custom-class="addr-add-btn" bindtap="goAddressSelect">＋ 新增送达地址</van-button>
+      <van-button wx:if="{{addrFormVisible}}" round block custom-class="addr-add-btn" loading="{{addrSaving}}" bindtap="saveAddrForm">{{addrEditingId ? '保存修改' : '保存并使用'}}</van-button>
+      <van-button wx:else round block custom-class="addr-add-btn" bindtap="openAddrForm">＋ 新增送达地址</van-button>
     </view>
   </view>
 </van-popup>
 
 <!-- 添加快递弹层 -->
-<van-popup show="{{showSheet}}" position="bottom" round closeable bind:close="closeSheet">
+<van-popup show="{{showSheet}}" position="bottom" round closeable z-index="{{1000}}" bind:close="closeSheet">
   <block wx:if="{{sheetStep === 1}}">
     <view class="sheet-title">手动填写快递信息</view>
     <scroll-view class="sheet-scroll" scroll-y>
@@ -237,7 +269,7 @@
 </van-popup>
 
 <!-- ETA 选择弹层 -->
-<van-popup show="{{showEtaSheet}}" position="bottom" round closeable bind:close="closeEtaSheet">
+<van-popup show="{{showEtaSheet}}" position="bottom" round closeable z-index="{{1000}}" bind:close="closeEtaSheet">
   <view class="eta-title">送达时间</view>
   <scroll-view class="eta-scroll" scroll-y>
 
@@ -278,6 +310,7 @@
 <!-- 驿站选择弹层 -->
 <van-popup show="{{showStationSheet}}" position="bottom" round closeable
            custom-style="height: 72vh;"
+           z-index="{{1000}}"
            bind:close="closeStationSheet">
   <view class="station-sheet">
     <view class="station-sheet-title">选快递驿站</view>

@@ -32,6 +32,11 @@ Page({
     maskedPhone: '',
     showAddressSheet: false,
     addressBook: [],
+    addrFormVisible: false,
+    addrEditingId: null,
+    addrSaving: false,
+    addrLabels: ['宿舍', '教学楼', '图书馆', '其他'],
+    addrForm: { contactName: '', phone: '', label: '宿舍', address: '', isDefault: false },
     address: '',
     note: '',
     packages: [],
@@ -197,7 +202,14 @@ Page({
   async loadDefaultAddress() {
     try {
       const addresses = await api.getAddresses();
-      if (this.data.selectedAddressId || !addresses || !addresses.length) return;
+      if (!addresses || !addresses.length) {
+        if (!this.data.selectedAddressId) {
+          store.remove('lastAddress');
+          this.setData({ address: '', maskedPhone: '' });
+        }
+        return;
+      }
+      if (this.data.selectedAddressId) return;
       const address = addresses.find(item => item.isDefault) || addresses[0];
       this.applyAddress(address);
     } catch (e) {
@@ -233,11 +245,90 @@ Page({
 
   openAddressSheet() {
     if (!getApp().requireLogin()) return;
-    this.setData({ showAddressSheet: true, addressBook: [] });
+    this.setData({ showAddressSheet: true, addressBook: [], addrFormVisible: false, addrEditingId: null });
     this.loadAddressBook();
   },
 
+  openAddrForm() {
+    this.setData({
+      addrFormVisible: true,
+      addrEditingId: null,
+      addrForm: {
+        contactName: '',
+        phone: this.data.contactPhone || '',
+        label: '宿舍',
+        address: '',
+        isDefault: this.data.addressBook.length === 0
+      }
+    });
+  },
+
+  editAddrForm(e) {
+    const id = String(e.currentTarget.dataset.id);
+    const addr = this.data.addressBook.find(item => String(item.id) === id);
+    if (!addr) return;
+    this.setData({
+      addrFormVisible: true,
+      addrEditingId: addr.id,
+      addrForm: {
+        contactName: addr.contactName || '',
+        phone: addr.phone || '',
+        label: addr.label || '其他',
+        address: addr.address || '',
+        isDefault: !!addr.isDefault
+      }
+    });
+  },
+
+  closeAddrForm() {
+    this.setData({ addrFormVisible: false, addrEditingId: null });
+  },
+
+  onAddrFieldInput(e) {
+    this.setData({ ['addrForm.' + e.currentTarget.dataset.field]: e.detail.value });
+  },
+
+  chooseAddrLabel(e) {
+    this.setData({ 'addrForm.label': e.currentTarget.dataset.label });
+  },
+
+  onAddrDefaultChange(e) {
+    this.setData({ 'addrForm.isDefault': e.detail.value });
+  },
+
+  async saveAddrForm() {
+    if (this.data.addrSaving) return;
+    const form = this.data.addrForm;
+    if (!form.contactName.trim()) return wx.showToast({ title: '请填写联系人', icon: 'none' });
+    if (!/^1\d{10}$/.test(form.phone.trim())) return wx.showToast({ title: '请填写正确的手机号', icon: 'none' });
+    if (!form.address.trim()) return wx.showToast({ title: '请填写校园详细地址', icon: 'none' });
+
+    this.setData({ addrSaving: true });
+    try {
+      const editingId = this.data.addrEditingId;
+      const saved = editingId
+        ? await api.updateAddress(editingId, { ...form })
+        : await api.createAddress({ ...form });
+
+      if (editingId && String(editingId) === String(this.data.selectedAddressId)) {
+        this.applyAddress(saved);
+      }
+
+      await this.loadAddressBook();
+      this.setData({ addrFormVisible: false, addrEditingId: null });
+      wx.showToast({ title: editingId ? '已更新' : '已保存', icon: 'success' });
+    } catch (e) {
+      wx.showToast({ title: (e && e.msg) || '保存失败', icon: 'none' });
+    } finally {
+      this.setData({ addrSaving: false });
+    }
+  },
+
   closeAddressSheet() {
+    if (this.data.addrFormVisible) {
+      this.setData({ addrFormVisible: false, addrEditingId: null });
+      return;
+    }
     this.setData({ showAddressSheet: false });
   },
 
@@ -251,14 +342,10 @@ Page({
 
   goAddressManage() {
     if (!getApp().requireLogin()) return;
-    this.setData({ showAddressSheet: false });
-    wx.navigateTo({ url: '/pages/addresses/addresses' });
-  },
-
-  goAddressSelect() {
-    if (!getApp().requireLogin()) return;
-    this.setData({ showAddressSheet: false });
-    wx.navigateTo({ url: '/pages/addresses/addresses?select=1' });
+    wx.navigateTo({
+      url: '/pages/addresses/addresses',
+      success: () => this.setData({ showAddressSheet: false })
+    });
   },
 
   dismissBanner() {

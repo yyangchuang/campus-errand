@@ -10,11 +10,10 @@
 /* ---------- 头部 Hero ---------- */
 
 .profile-head {
-  padding: 64rpx 32rpx 72rpx;
+  padding: 64rpx 32rpx 48rpx;
   background: linear-gradient(160deg, #6366f1 0%, #4f46e5 50%, #4338ca 100%);
   color: #fff;
   position: relative;
-  border-radius: 0 0 40rpx 40rpx;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -111,11 +110,9 @@
   display: flex;
   background: #fff;
   border-radius: 24rpx;
-  margin: -36rpx 28rpx 20rpx;
+  margin: 24rpx 28rpx;
   padding: 28rpx 0;
   box-shadow: 0 8rpx 32rpx rgba(31, 41, 55, 0.08);
-  position: relative;
-  z-index: 5;
 }
 
 .p-stat {
@@ -156,7 +153,7 @@
 .income-card {
   background: linear-gradient(135deg, #1f2937, #111827);
   border-radius: 20rpx;
-  margin: 0 28rpx 16rpx;
+  margin: 0 28rpx 24rpx;
   padding: 28rpx;
   color: #fff;
   box-shadow: 0 8rpx 32rpx rgba(31, 41, 55, 0.12);
@@ -234,7 +231,7 @@
 .price-card {
   background: #fff;
   border-radius: 20rpx;
-  margin: 0 28rpx 16rpx;
+  margin: 0 28rpx 24rpx;
   padding: 24rpx;
   box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.04);
 }
@@ -244,6 +241,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.price-title {
+  margin-bottom: 0;
+}
+
+.price-title.is-open {
+  margin-bottom: var(--space-lg);
 }
 
 .price-title-left {
@@ -273,11 +278,17 @@
 
 /* ---------- 菜单列表 ---------- */
 
+/* 组件外层负责垂直间距，避免 Vant inset 内边距无法撑开相邻卡片 */
+.menu-block {
+  display: block;
+  margin: 0 0 24rpx;
+}
+
 .menu-group {
-  margin: 0 28rpx 16rpx;
+  margin: 0 28rpx !important;
   border-radius: 20rpx !important;
   overflow: hidden;
-  box-shadow: 0 2rpx 16rpx rgba(31, 41, 55, 0.04);
+  box-shadow: 0 2rpx 8rpx rgba(31, 41, 55, 0.03);
 }
 
 .menu-danger {
