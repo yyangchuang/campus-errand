@@ -30,6 +30,15 @@ wechat:
   dispatch-template-id: your_dispatch_template_id
   # 发单用户订单状态模板，字段需包含：thing1 订单号、thing2 订单状态、thing3 温馨提示、time4 状态时间
   user-status-template-id: your_user_status_template_id
+  # 微信支付 v3：enabled=false 时为模拟支付（下单即视为已付款）
+  pay:
+    enabled: false
+    mchid: your_mchid_here
+    serial-no: your_cert_serial_no
+    api-v3-key: your_api_v3_key_here
+    private-key-path: /path/to/apiclient_key.pem
+    platform-public-key-path: /path/to/wechatpay_platform_cert.pem
+    notify-url: https://your-domain.com/api/pay/notify
 
 jwt:
   secret: errand_jwt_secret_key_must_be_at_least_32_chars_long

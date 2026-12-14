@@ -7,6 +7,7 @@ import com.errand.dto.req.CreateOrderReq;
 import com.errand.entity.*;
 import com.errand.mapper.*;
 import com.errand.mapper.ExpressPackageMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +17,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+@Slf4j
 @Service
 public class OrderService {
 
@@ -28,6 +30,7 @@ public class OrderService {
     @Autowired private NotificationService notificationService;
     @Autowired private WechatSubscribeService wechatSubscribeService;
     @Autowired private RatingService ratingService;
+    @Autowired private WechatPayService wechatPayService;
 
     @Transactional
     public Order create(Long userId, CreateOrderReq req) {
@@ -60,9 +63,16 @@ public class OrderService {
         o.setTotal(req.getTotal());
         o.setStatus("pending");
         o.setTakeMode("assign");
-        o.setPaid(true);
-        o.setPaidAt(LocalDateTime.now());
-        o.setPayMethod("wechat");
+        if (wechatPayService.isEnabled()) {
+            // 真实支付：下单后待支付，支付回调成功才进入派单池
+            o.setPaid(false);
+            o.setPayMethod(null);
+        } else {
+            // 未接入微信支付：模拟支付，下单即视为已付款
+            o.setPaid(true);
+            o.setPaidAt(LocalDateTime.now());
+            o.setPayMethod("mock");
+        }
         o.setRefunded(false);
         orderMapper.insert(o);
         if (address != null) addressService.markUsed(address.getId(), userId);
@@ -83,10 +93,44 @@ public class OrderService {
         return orderMapper.selectById(o.getId());
     }
 
+    /** 发起微信支付（JSAPI），返回 wx.requestPayment 参数 */
+    public Map<String, String> prepay(String orderId, Long userId) {
+        Order o = orderMapper.selectById(orderId);
+        if (o == null) throw new BizException(404, "订单不存在");
+        if (!Objects.equals(o.getUserId(), userId)) throw new BizException(403, "无权支付该订单");
+        if (Boolean.TRUE.equals(o.getPaid())) throw new BizException(400, "订单已支付");
+        if ("cancelled".equals(o.getStatus())) throw new BizException(400, "订单已取消");
+        return wechatPayService.prepay(o, userMapper.selectById(userId));
+    }
+
+    /** 支付回调落库，重复回调幂等 */
+    @Transactional
+    public void markPaid(String orderId, String transactionId) {
+        if (orderId == null || orderId.isBlank()) return;
+        Order o = orderMapper.selectById(orderId);
+        if (o == null) {
+            log.warn("支付回调找不到订单: {}", orderId);
+            return;
+        }
+        int updated = orderMapper.update(null, new LambdaUpdateWrapper<Order>()
+            .eq(Order::getId, orderId)
+            .eq(Order::getPaid, false)
+            .set(Order::getPaid, true)
+            .set(Order::getPaidAt, LocalDateTime.now())
+            .set(Order::getPayMethod, "wechat"));
+        if (updated == 0) return;
+
+        log.info("订单支付成功 orderId={} transactionId={}", orderId, transactionId);
+        o.setPaid(true);
+        addTimeline(orderId, "paid", "支付成功，订单已进入派单池");
+        notificationService.notifyOrderUser(o, "paid", "支付成功", "订单已进入派单池，管理员将尽快指派跑腿员");
+    }
+
     public List<Order> getPending() {
         return orderMapper.selectList(
             new LambdaQueryWrapper<Order>()
                 .eq(Order::getStatus, "pending")
+                .eq(Order::getPaid, true)
                 .orderByDesc(Order::getUpdatedAt)
         );
     }
@@ -287,6 +331,10 @@ public class OrderService {
         if (!canCancel) throw new BizException(403, "无权取消");
 
         boolean shouldRefund = Boolean.TRUE.equals(o.getPaid()) && !Boolean.TRUE.equals(o.getRefunded());
+        if (shouldRefund && wechatPayService.isEnabled()) {
+            // 真实支付退款：失败会抛出异常，订单保持原状态，避免标记已退款但钱未退
+            wechatPayService.refund(o, "用户取消订单");
+        }
         LambdaUpdateWrapper<Order> update = new LambdaUpdateWrapper<Order>()
             .eq(Order::getId, orderId)
             .in(Order::getStatus, "pending", "accepted")
