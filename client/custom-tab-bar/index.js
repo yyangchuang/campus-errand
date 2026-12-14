@@ -28,7 +28,7 @@ Component({
       const defs = role === 'runner'
         ? [
             { text: '任务', iconKey: 'pending', pagePath: '/pages/pending/pending', badge: !!app.globalData.runnerHasNewTasks },
-            { text: '我的单', iconKey: 'orders', pagePath: '/pages/my-orders/my-orders' },
+            { text: '记录', iconKey: 'orders', pagePath: '/pages/my-orders/my-orders' },
             { text: '我的', iconKey: 'me', pagePath: '/pages/profile/profile', badge: !!app.globalData.userUnreadCount }
           ]
         : role === 'admin'

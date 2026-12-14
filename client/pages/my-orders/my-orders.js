@@ -30,6 +30,7 @@ Page({
   },
   onLoad(options) {
     const status = options.status || 'all';
+    this._statusFromOptions = !!options.status;
     const idx = this.data.filterTabs.findIndex(t => t.key === status);
     if (idx >= 0) {
       this.setData({ filterStatus: status, filterActive: idx });
@@ -46,13 +47,17 @@ Page({
       return;
     }
     const user = wx.getStorageSync('userInfo');
-    const roleLabel = user.role === 'runner' ? '我的任务' : user.role === 'admin' ? '订单管理' : '我发的';
+    const roleLabel = user.role === 'runner' ? '任务记录' : user.role === 'admin' ? '订单管理' : '我发的';
     this.setData({ role: user.role, roleLabel });
     const requestedFilter = wx.getStorageSync('myOrdersFilter');
     if (requestedFilter) {
       wx.removeStorageSync('myOrdersFilter');
       const idx = this.data.filterTabs.findIndex(t => t.key === requestedFilter);
       if (idx >= 0) this.setData({ filterStatus: requestedFilter, filterActive: idx });
+    } else if (user.role === 'runner' && !this._statusFromOptions && !this._runnerFilterInit) {
+      this._runnerFilterInit = true;
+      const idx = this.data.filterTabs.findIndex(t => t.key === 'completed');
+      this.setData({ filterStatus: 'completed', filterActive: idx });
     }
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().refresh();

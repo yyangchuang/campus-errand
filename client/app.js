@@ -46,14 +46,6 @@ App({
     }
   },
 
-  switchRole(openid) {
-    return this.loginAs(openid).then(() => {
-      if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-        this.getTabBar().refresh();
-      }
-    });
-  },
-
   logout() {
     api.clearToken();
     wx.removeStorageSync('userInfo');

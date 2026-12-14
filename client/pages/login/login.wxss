@@ -279,6 +279,12 @@
   font-size: 30rpx !important;
 }
 
+.panel-submit-btn.is-off {
+  background: #c7d2fe !important;
+  border-color: #c7d2fe !important;
+  opacity: 1 !important;
+}
+
 .dev-list { padding: 0 0 48rpx; }
 .dev-row {
   display: flex;

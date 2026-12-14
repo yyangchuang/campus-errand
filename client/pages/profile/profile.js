@@ -20,20 +20,13 @@ Page({
     incomeWeek: null,
     incomeMonth: null,
     incomeTotal: null,
-    loggedIn: false,
-    isDev: false
+    loggedIn: false
   },
 
   onShow() {
     const app = getApp();
     const loggedIn = app.isLoggedIn();
-    let isDev = false;
-    try {
-      isDev = wx.getAccountInfoSync().miniProgram.envVersion !== 'release';
-    } catch (e) {
-      isDev = false;
-    }
-    this.setData({ loggedIn, isDev });
+    this.setData({ loggedIn });
     if (!loggedIn) {
       if (typeof this.getTabBar === 'function' && this.getTabBar()) {
         this.getTabBar().refresh();
@@ -154,15 +147,6 @@ Page({
       incomeAmount: data.amount || 0,
       incomeCount: data.count || 0
     });
-  },
-
-  switchRole(e) {
-    const role = e.currentTarget.dataset.role;
-    const app = getApp();
-    const openid = role === 'runner' ? 'runner_001' : role === 'admin' ? 'admin_001' : 'user_001';
-    app.switchRole(openid);
-    wx.showToast({ title: role === 'runner' ? '已切换为跑腿员' : '已切换为发单用户', icon: 'none' });
-    wx.switchTab({ url: role === 'runner' ? '/pages/pending/pending' : '/pages/publish/publish' });
   },
 
   logout() {

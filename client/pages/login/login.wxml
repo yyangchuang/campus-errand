@@ -90,7 +90,7 @@
           </view>
         </view>
         <van-button
-          class="panel-submit-btn"
+          class="panel-submit-btn {{(!canLogin || !agreed || loggingIn) ? 'is-off' : ''}}"
           type="primary"
           block round
           disabled="{{!canLogin || !agreed || loggingIn}}"

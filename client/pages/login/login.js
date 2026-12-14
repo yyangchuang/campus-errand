@@ -47,7 +47,13 @@ Page({
     this.setData({ agreed: !this.data.agreed });
   },
 
-  showPhonePanel() { this.setData({ showPhonePanel: true }); },
+  showPhonePanel() {
+    if (!this.data.agreed) {
+      wx.showToast({ title: '请先阅读并同意用户协议', icon: 'none' });
+      return;
+    }
+    this.setData({ showPhonePanel: true });
+  },
   hidePhonePanel() { this.setData({ showPhonePanel: false }); },
   showDevPanel() { this.setData({ showDevPanel: true }); },
   hideDevPanel() { this.setData({ showDevPanel: false }); },

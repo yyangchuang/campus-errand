@@ -49,7 +49,6 @@
     <view wx:if="{{user.role === 'runner'}}" class="income-card">
       <view class="income-head">
         <view class="income-title">
-          <image class="i-md" src="{{icons.coins_orange}}" mode="aspectFit" />
           <text>收入统计</text>
         </view>
         <view class="income-tabs">
@@ -107,8 +106,6 @@
     </van-cell-group>
 
     <van-cell-group class="menu-block" inset border="{{false}}" custom-class="menu-group">
-      <van-cell wx:if="{{isDev && user.role !== 'runner'}}" title="开发：切换为跑腿员视角" is-link bindtap="switchRole" data-role="runner" />
-      <van-cell wx:if="{{isDev && user.role === 'runner'}}" title="开发：切换为发单用户视角" is-link bindtap="switchRole" data-role="user" />
       <van-cell title="服务协议" is-link data-type="agreement" bindtap="goLegal" />
       <van-cell title="隐私政策" is-link data-type="privacy" bindtap="goLegal" />
       <van-cell title="退出登录" title-class="menu-danger" bindtap="logout" />

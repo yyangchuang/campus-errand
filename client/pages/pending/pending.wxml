@@ -7,9 +7,12 @@
 
   <block wx:elif="{{role === 'admin'}}">
     <view class="pending-hero">
-      <text class="hero-label">ADMIN CONSOLE</text>
-      <text class="hero-title">派单工作台</text>
-      <text class="hero-sub">待派单 {{assignList.length}} 笔 · 待处理反馈 {{pendingFeedbackCount}} 条</text>
+      <view class="deco-3"></view>
+      <view class="pending-hero-inner">
+        <text class="hero-label">校园跑腿</text>
+        <text class="hero-title">派单工作台</text>
+        <text class="hero-sub">待派单 {{assignList.length}} 笔 · 待处理反馈 {{pendingFeedbackCount}} 条</text>
+      </view>
     </view>
 
     <view class="section-intro">优先处理等待较久的订单；退单订单会重新进入此列表。</view>
@@ -48,9 +51,12 @@
 
   <block wx:elif="{{role === 'runner'}}">
     <view class="pending-hero">
-      <text class="hero-label">MY TASKS</text>
-      <text class="hero-title">我的任务</text>
-      <text class="hero-sub">新任务 {{newTaskList.length}} 笔 · 进行中 {{activeTaskList.length}} 笔</text>
+      <view class="deco-3"></view>
+      <view class="pending-hero-inner">
+        <text class="hero-label">校园跑腿</text>
+        <text class="hero-title">我的任务</text>
+        <text class="hero-sub">新任务 {{newTaskList.length}} 笔 · 进行中 {{activeTaskList.length}} 笔</text>
+      </view>
     </view>
 
     <view wx:if="{{newTaskList.length > 0}}" class="new-task-banner">
