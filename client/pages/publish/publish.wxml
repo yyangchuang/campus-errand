@@ -132,7 +132,6 @@
   <view class="addr-sheet">
     <view class="addr-sheet-head">
       <text class="addr-sheet-title">{{addrFormVisible ? (addrEditingId ? '编辑地址' : '新增送达地址') : '选择送达地址'}}</text>
-      <text wx:if="{{!addrFormVisible}}" class="addr-sheet-manage" bindtap="goAddressManage">管理地址</text>
     </view>
 
     <scroll-view wx:if="{{addrFormVisible}}" class="addr-sheet-list addr-form" scroll-y enhanced show-scrollbar="{{false}}">
@@ -183,6 +182,7 @@
           <text>{{item.maskedPhone}}</text>
           <view class="addr-item-actions">
             <text wx:if="{{item.label}}" class="addr-item-label">{{item.label}}</text>
+            <text wx:if="{{!item.isDefault}}" class="addr-item-setdefault" data-id="{{item.id}}" catchtap="setDefaultFromSheet">设为默认</text>
             <text class="addr-item-edit" data-id="{{item.id}}" catchtap="editAddrForm">编辑</text>
           </view>
         </view>

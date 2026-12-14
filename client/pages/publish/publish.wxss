@@ -449,11 +449,6 @@
   font-weight: 700;
 }
 
-.addr-sheet-manage {
-  color: var(--color-primary);
-  font-size: 26rpx;
-}
-
 /* 半屏内新增地址表单 */
 .addr-form {
   padding: 8rpx 32rpx 24rpx;
@@ -581,7 +576,14 @@
 }
 
 .addr-item-edit {
-  padding: 4rpx 10rpx;
+  padding: 8rpx 12rpx;
+  color: var(--color-primary);
+  font-size: 24rpx;
+}
+
+.addr-item-setdefault {
+  padding: 8rpx 12rpx;
+  margin-right: -4rpx;
   color: var(--color-primary);
   font-size: 24rpx;
 }

@@ -324,6 +324,17 @@ Page({
     }
   },
 
+  async setDefaultFromSheet(e) {
+    const id = e.currentTarget.dataset.id;
+    try {
+      await api.setDefaultAddress(id);
+      await this.loadAddressBook();
+      wx.showToast({ title: '已设为默认', icon: 'success' });
+    } catch (err) {
+      wx.showToast({ title: (err && err.msg) || '设置失败', icon: 'none' });
+    }
+  },
+
   closeAddressSheet() {
     if (this.data.addrFormVisible) {
       this.setData({ addrFormVisible: false, addrEditingId: null });
@@ -339,15 +350,6 @@ Page({
     this.applyAddress(address);
     this.setData({ showAddressSheet: false });
   },
-
-  goAddressManage() {
-    if (!getApp().requireLogin()) return;
-    wx.navigateTo({
-      url: '/pages/addresses/addresses',
-      success: () => this.setData({ showAddressSheet: false })
-    });
-  },
-
   dismissBanner() {
     this.setData({ bannerDismissed: true });
   },
