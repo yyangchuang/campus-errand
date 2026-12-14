@@ -166,6 +166,18 @@ module.exports = {
     return request('GET', '/runner/available');
   },
 
+  searchUsers(keyword) {
+    return request('GET', '/admin/users/search?keyword=' + encodeURIComponent(keyword));
+  },
+
+  getMe() {
+    return request('GET', '/user/me');
+  },
+
+  updateUserRole(id, role) {
+    return request('POST', '/admin/users/' + id + '/role', { role });
+  },
+
   getSubscribeConfig() {
     return request('GET', '/runner/subscribe-config');
   },

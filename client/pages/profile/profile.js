@@ -20,13 +20,20 @@ Page({
     incomeWeek: null,
     incomeMonth: null,
     incomeTotal: null,
-    loggedIn: false
+    loggedIn: false,
+    isDev: false
   },
 
   onShow() {
     const app = getApp();
     const loggedIn = app.isLoggedIn();
-    this.setData({ loggedIn });
+    let isDev = false;
+    try {
+      isDev = wx.getAccountInfoSync().miniProgram.envVersion !== 'release';
+    } catch (e) {
+      isDev = false;
+    }
+    this.setData({ loggedIn, isDev });
     if (!loggedIn) {
       if (typeof this.getTabBar === 'function' && this.getTabBar()) {
         this.getTabBar().refresh();
@@ -176,6 +183,10 @@ Page({
 
   editProfile() {
     wx.showToast({ title: '编辑资料开发中', icon: 'none' });
+  },
+
+  goRunnerManage() {
+    wx.navigateTo({ url: '/pages/runner-manage/runner-manage' });
   },
 
   goLegal(e) {

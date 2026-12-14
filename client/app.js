@@ -19,6 +19,17 @@ App({
     const token = wx.getStorageSync('token');
     if (user && token) {
       this.globalData.currentUser = user;
+      this.syncUser();
+    }
+  },
+
+  async syncUser() {
+    try {
+      const user = await api.getMe();
+      wx.setStorageSync('userInfo', user);
+      this.globalData.currentUser = user;
+    } catch (e) {
+      // 网络异常时沿用本地缓存，避免影响启动
     }
   },
 

@@ -9,7 +9,8 @@
     "pages/legal/legal",
     "pages/addresses/addresses",
     "pages/feedback/feedback",
-    "pages/notifications/notifications"
+    "pages/notifications/notifications",
+    "pages/runner-manage/runner-manage"
   ],
   "window": {
     "backgroundTextStyle": "light",
