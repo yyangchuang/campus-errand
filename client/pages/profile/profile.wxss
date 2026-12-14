@@ -174,7 +174,7 @@
 .income-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 12rpx;
   position: relative;
   z-index: 1;
@@ -182,10 +182,11 @@
 
 .income-title {
   display: flex;
-  align-items: center;
-  gap: 8rpx;
+  align-items: flex-start;
+  justify-content: flex-start;
   font-size: 26rpx;
   font-weight: 600;
+  text-align: left;
 }
 
 .income-tabs {
